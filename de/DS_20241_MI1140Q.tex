@@ -1,0 +1,139 @@
+\documentclass[9pt,a5paper]{extarticle}
+\usepackage[T5]{fontenc}
+\usepackage[utf8]{inputenc}
+\usepackage[vietnamese]{babel}
+\usepackage{lmodern}            % chữ thường: Latin Modern Roman
+\usepackage{amsmath,amssymb}
+\usepackage{newtxmath}          % font toán newtx (nạp SAU amsmath, amssymb)
+\usepackage{enumitem}           % danh sách ý nhỏ a), b), c)
+\usepackage{tikz}               % khung nét đứt, hình vẽ
+\usepackage{fancyhdr}
+\usepackage{graphicx}
+\usepackage{eso-pic}            % watermark (tuỳ chọn)
+\usepackage[top=1.9cm,bottom=1cm,left=1cm,right=1.1cm,headheight=12pt]{geometry}
+
+\setlength{\parindent}{0pt}
+\setlength{\parskip}{0.8em}
+\raggedright % mọi câu căn lề trái
+
+% ---------- Header ----------
+\pagestyle{fancy}
+\fancyhf{}
+\lhead{\textbf{FaMI Rebel Clb}}
+\renewcommand{\headrulewidth}{0.4pt}
+\renewcommand{\footrulewidth}{0pt}
+
+% ---------- Watermark (tuỳ chọn) ----------
+% Bỏ comment nếu có fami_logo.jpg cùng thư mục với file .tex
+% \AddToShipoutPictureBG{\AtPageCenter{\makebox(0,0){%
+%   \includegraphics[width=0.7\paperwidth]{fami_logo.jpg}}}}
+
+% ---------- Danh sách ý nhỏ a), b), c) (xuống dòng, nhãn gõ tay) ----------
+\newlist{subs}{itemize}{1}
+\setlist[subs]{label={},leftmargin=2.4em,itemindent=-1.4em,labelsep=0pt,labelwidth=0pt,%
+  itemsep=0.25em,topsep=0.2em,parsep=0pt,partopsep=0pt}
+
+% ---------- Khung số đề ----------
+\newcommand{\boxsolid}[1]{\fbox{\textbf{#1}}}
+\newcommand{\boxdashed}[1]{\tikz[baseline=(n.base)]\node[draw,dashed,inner sep=3pt](n){\textbf{#1}};}
+
+% ---------- Đầu đề ----------
+% \examheadnonote{khung}{tiêu đề}{phụ đề}
+\newcommand{\examheadnonote}[3]{%
+  \noindent#1\par\vspace{0.6em}
+  \begin{center}
+    {\large\bfseries #2}\\[0.2em]
+    {\large\bfseries #3}
+  \end{center}
+  \vspace{-0.6em}
+}
+
+% ---------- Câu hỏi ----------
+\newcommand{\cau}[2]{\textbf{Câu #1 (#2).}\ }
+\newcommand{\Q}[2]{\textbf{Question #1 (#2).}\ }   % đề tiếng Anh
+
+% Hai ý ngắn đặt cạnh nhau trên một dòng: \twoparts{(a) ...}{(b) ...}
+\newcommand{\twoparts}[2]{%
+  \par\noindent\hspace{1.2em}%
+  \begin{minipage}[t]{0.45\linewidth}\raggedright #1\end{minipage}\hfill
+  \begin{minipage}[t]{0.45\linewidth}\raggedright #2\end{minipage}\par}
+
+% ---------- Ký hiệu ----------
+% (không định nghĩa \Q cho tập hữu tỉ vì \Q đã dùng cho Question)
+\newcommand{\R}{\mathbb{R}}
+\newcommand{\C}{\mathbb{C}}
+\newcommand{\Z}{\mathbb{Z}}
+\newcommand{\N}{\mathbb{N}}
+\newcommand{\sd}{\mathbin{\Delta}}
+\newcommand{\pmat}[1]{\begin{pmatrix}#1\end{pmatrix}}
+\newcommand{\bmat}[1]{\begin{bmatrix}#1\end{bmatrix}}
+% hệ phương trình: \sys một cột; \sysr hai cột (căn dấu =)
+\newcommand{\sys}[1]{\(\left\{\begin{array}{@{}l@{}}#1\end{array}\right.\)}
+\newcommand{\sysr}[1]{\(\left\{\begin{array}{@{}l@{\;}l@{}}#1\end{array}\right.\)}
+
+\begin{document}
+
+%====================================================== 2024.1 - MI1140Q - ĐỀ 1
+\examheadnonote{\boxsolid{ĐỀ 1}}
+{ĐỀ THI CUỐI KÌ MÔN ĐẠI SỐ - Học kì 2024.1}
+{Mã HP: MI1140Q, nhóm ngành 1. Thời gian: 90 phút.}
+
+\cau{1}{1đ} Cho các tập hợp $A=\{x\in\R:x^2-3x-4\le0\}$, $B=\{x\in\R:|x|<3\}$ và $C=[-2;0]$. Xác định $(A\cap B)\setminus C$.
+
+\cau{2}{1đ} Cho ánh xạ $f:\C\to\C$, $f(z)=z^2-(4+i)z+9$ với mọi $z\in\C$. Xác định tập nghịch ảnh $f^{-1}(\{-7i\})$.
+
+\cau{3}{1đ} Cho $A=\pmat{0&-1&1\\2&-1&3\\1&2&2}$, $B=\pmat{1&2&0\\0&-1&1\\1&1&1}$. Tìm ma trận $X$ sao cho $AX+X=B^T$, ở đó $B^T$ là ma trận chuyển vị của $B$.
+
+\cau{4}{1đ} Tìm $m\in\R$ để $B=\{v_1=(m;1;2),v_2=(1;-1;m),v_3=(1;3m;2)\}$ là một cơ sở không gian vectơ $\R^3$.
+
+\cau{5}{3đ} Cho ánh xạ tuyến tính $f:P_2[x]\to P_2[x]$ xác định bởi
+\[f(a+bx+cx^2)=(-3a+b+2c)+(2a-4b+2c)x+(2a+b-3c)x^2\quad\text{với}\ a,b,c\in\R.\]
+\begin{subs}
+\item a) Tìm ma trận của $f$ đối với cơ sở chính tắc $E=\{1,x,x^2\}$.
+\item b) Xác định một cơ sở của hạt nhân $\operatorname{Ker}f$.
+\item c) Tìm một cơ sở của $P_2[x]$ để ma trận của $f$ đối với cơ sở đó có dạng chéo.
+\end{subs}
+
+\cau{6}{2đ} Trong không gian Euclid $\R^3$ với tích vô hướng
+\[\langle x,y\rangle=x_1y_1+x_2y_2+2x_3y_3\]
+với mọi $x=(x_1,x_2,x_3),y=(y_1,y_2,y_3)\in\R^3$, cho các vectơ $u_1=(1;1;2),u_2=(1;0;1)$ và $v=(1;-1;5)$.
+\begin{subs}
+\item a) Tính cosin góc giữa hai vectơ $u_1$ và $u_2$.
+\item b) Tìm một cơ sở trực chuẩn của $W=\operatorname{span}\{u_1,u_2\}$ và hình chiếu trực giao của $v$ lên $W$.
+\end{subs}
+
+\cau{7}{1đ} Cho $A,B$ là các ma trận vuông cấp 2025, thỏa mãn $AB=2A+5B$. Chứng minh rằng $AB=BA$.
+
+\newpage
+%====================================================== 2024.1 - MI1140Q - ĐỀ 2
+\examheadnonote{\boxsolid{ĐỀ 2}}
+{ĐỀ THI CUỐI KÌ MÔN ĐẠI SỐ - Học kỳ 2024.1}
+{Mã HP: MI1140Q, nhóm ngành 1. Thời gian: 90 phút.}
+
+\cau{1}{1đ} Cho các tập hợp $A=\{x\in\R:x^2-3x-4\le0\}$, $B=\{x\in\R:|x|<3\}$ và $C=[-2;0]$. Xác định $C\setminus(A\cap B)$.
+
+\cau{2}{1đ} Cho ánh xạ $f:\C\to\C$, $f(z)=z^2-(4-i)z+9$ với mọi $z\in\C$. Xác định tập nghịch ảnh $f^{-1}(\{7i\})$.
+
+\cau{3}{1đ} Cho $A=\pmat{2&-1&1\\2&1&3\\1&2&4}$, $B=\pmat{1&2&0\\0&-1&1\\1&1&1}$. Tìm ma trận $X$ sao cho $XA-X=B^T$, ở đó $B^T$ là ma trận chuyển vị của $B$.
+
+\cau{4}{1đ} Tìm $m\in\R$ để $B=\{v_1=(1;m;2),v_2=(m;1;1),v_3=(1;-1;2m)\}$ là một cơ sở của không gian vectơ $\R^3$.
+
+\cau{5}{3đ} Cho ánh xạ tuyến tính $f:P_2[x]\to P_2[x]$ xác định bởi
+\[f(a+bx+cx^2)=(2a+b-c)+(a+2b+c)x+(-a+b+2c)x^2\quad\text{với}\ a,b,c\in\R.\]
+\begin{subs}
+\item a) Tìm ma trận của $f$ đối với cơ sở chính tắc $E=\{1,x,x^2\}$.
+\item b) Xác định một cơ sở của hạt nhân $\operatorname{Ker}f$.
+\item c) Tìm một cơ sở của $P_2[x]$ để ma trận của $f$ đối với cơ sở đó có dạng chéo.
+\end{subs}
+
+\cau{6}{2đ} Trong không gian Euclid $\R^3$ với tích vô hướng
+\[\langle x,y\rangle=2x_1y_1+x_2y_2+x_3y_3\]
+với mọi $x=(x_1,x_2,x_3),y=(y_1,y_2,y_3)\in\R^3$. Cho các vectơ $u_1=(1;1;2),u_2=(1;0;1)$ và $v=(2;4;1)$.
+\begin{subs}
+\item a) Tính cosin góc giữa hai vectơ $u_1$ và $u_2$.
+\item b) Tìm một cơ sở trực chuẩn của $W=\operatorname{span}\{u_1,u_2\}$ và hình chiếu trực giao của $v$ lên $W$.
+\end{subs}
+
+\cau{7}{1đ} Cho $A,B$ là các ma trận vuông cấp 2025, thỏa mãn $AB=5A+2B$. Chứng minh rằng $AB=BA$.
+
+\end{document}

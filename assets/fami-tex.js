@@ -237,7 +237,7 @@
       const [box, title, subtitle, note] = h;
       const label = plain(box.replace(/\\box(solid|dashed)/, ''));
       const head = plain(title), sub = plain(subtitle);
-      const subject = (/MÔN\s+(.*?)\s*(?:[-–]\s*Học\s*k|$)/i.exec(head) || [])[1] || head;
+      const subject = (/MÔN\s+(.*?)\s*(?:(?:[-–]\s*)?Học\s*k[ìỳ]|[-–]\s*Semester|$)/i.exec(head) || [])[1] || head;
       return {
         box, title, subtitle, note: note || '', label,
         intro: rest.slice(0, marks.length ? marks[0].index : rest.length).trim(),

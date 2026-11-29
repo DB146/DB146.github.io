@@ -25,7 +25,8 @@ const tikzBefore = (doc, i) => doc.exams.slice(0, i)
   .reduce((n, e) => n + (e.questions.map(q => q.src).join('').match(/\\begin\{tikzpicture\}/g) || []).length, 0);
 
 function home() {
-  const all = catalog.flatMap(f => f.exams.map((e, i) => ({ ...e, name: f.file.replace(/\.tex$/, ''), i })));
+  const all = catalog.flatMap(f => f.exams.map((e, i) => ({ ...e, name: f.file.replace(/\.tex$/, ''), i })))
+    .sort((a, b) => b.term.replace(/\./g, '').localeCompare(a.term.replace(/\./g, '')) || a.code.localeCompare(b.code) || (parseInt(a.label.replace(/\D/g, '')) || 0) - (parseInt(b.label.replace(/\D/g, '')) || 0));
   const subjects = [...new Set(all.map(e => e.subject))].sort((a, b) => a.localeCompare(b, 'vi'));
   app.innerHTML = `<main class="kho"><h1>Kho đề FaMI</h1>
     <div class="cong-cu">
@@ -38,8 +39,10 @@ function home() {
     document.getElementById('ds').innerHTML = subjects.map(s => {
       const list = all.filter(e => e.subject === s && hit(e));
       if (!list.length) return '';
-      const canMix = all.filter(e => e.subject === s).length > 1;
-      return `<h2>${esc(s)} ${canMix ? `<a class="nut" href="#/tron/${encodeURIComponent(s)}/${Date.now() % 1e6}">Trộn đề ngẫu nhiên</a>` : ''}</h2>
+      const codes = [...new Set(all.filter(e => e.subject === s).map(e => e.code))].sort()
+        .filter(c => all.filter(e => e.subject === s && e.code === c).length > 1);
+      const mixes = codes.map(c => `<a class="nut" href="#/tron/${encodeURIComponent(s)}/${encodeURIComponent(c)}/${Date.now() % 1e6}">Trộn đề ${esc(c)}</a>`).join('');
+      return `<h2>${esc(s)}</h2><div class="cong-cu tron">${mixes}</div>
         <ul class="ds">${list.map(e => `<li><a href="#/de/${encodeURIComponent(e.name)}/${e.i}"><b>${esc(e.label)}</b> · ${esc(e.title)}
         <small>${esc(e.subtitle)} ${e.count} câu, ${e.points} điểm</small></a></li>`).join('')}</ul>`;
     }).join('') || '<p>Không có đề nào khớp.</p>';
@@ -125,10 +128,10 @@ async function viewExam(name, i) {
 }
 
 // Trộn đề: câu k lấy ngẫu nhiên từ câu k của các đề cùng môn, nên giữ được cấu trúc và thang điểm.
-async function mix(subject, seed) {
-  const names = catalog.filter(f => f.exams.some(e => e.subject === subject)).map(f => f.file.replace(/\.tex$/, ''));
+async function mix(subject, code, seed) {
+  const names = catalog.filter(f => f.exams.some(e => e.subject === subject && e.code === code)).map(f => f.file.replace(/\.tex$/, ''));
   const files = await Promise.all(names.map(load));
-  const pool = files.flatMap(f => f.doc.exams.flatMap((e, i) => e.meta.subject === subject ? [{ f, e, i }] : []));
+  const pool = files.flatMap(f => f.doc.exams.flatMap((e, i) => e.meta.subject === subject && e.meta.code === code ? [{ f, e, i }] : []));
   if (!pool.length) throw new Error('Không có đề của môn này.');
   let s = +seed || 1;
   const rand = n => { s = (s * 48271) % 2147483647; return s % n; };
@@ -148,8 +151,8 @@ async function mix(subject, seed) {
   const preamble = base.f.doc.preamble;
   const body = `${head}\n\n${[exam.intro, ...questions.map(q => q.src.replace(/\\(newpage|clearpage)\b/g, ''))].filter(Boolean).join('\n\n')}\n`;
   show({
-    exams: [r.html], errors: r.errors, title: `Đề trộn – ${subject}`, minutes: exam.meta.minutes,
-    nav: `<a class="nut" href="#/tron/${encodeURIComponent(subject)}/${(+seed + 7919) % 1000003}">Trộn lại</a>`,
+    exams: [r.html], errors: r.errors, title: `Đề trộn – ${subject} ${code}`, minutes: exam.meta.minutes,
+    nav: `<a class="nut" href="#/tron/${encodeURIComponent(subject)}/${encodeURIComponent(code)}/${(+seed + 7919) % 1000003}">Trộn lại</a>`,
     download: { text: preamble ? `${preamble}\\begin{document}\n${body}\\end{document}\n` : body, name: 'de-tron.tex' },
   });
 }
@@ -160,10 +163,10 @@ async function route() {
   onresize = null;
   try {
     catalog ??= JSON.parse(await fetchText('de/danh-muc.json'));
-    const [kind, a, b] = location.hash.replace(/^#\/?/, '').split('/').map(decodeURIComponent);
+    const [kind, a, b, c] = location.hash.replace(/^#\/?/, '').split('/').map(decodeURIComponent);
     if (kind === 'de' && a === '_may' && !local) location.hash = '#/';
     else if (kind === 'de') await viewExam(a, +b || 0);
-    else if (kind === 'tron') await mix(a, b);
+    else if (kind === 'tron') await mix(a, b, c);
     else { document.title = 'Kho đề FaMI'; home(); }
     scrollTo(0, 0);
   } catch (e) {

@@ -31,7 +31,7 @@ Web đọc metadata từ tiêu đề, nên giữ dạng này để đề đượ
     {ĐỀ THI <CUỐI KÌ | GIỮA KÌ> MÔN <tên môn> - Học kì <20251>}
     {Mã HP: <mã>, nhóm ngành <k>. Thời gian: <60> phút.}
 
-Tên môn viết giống hệt các đề cùng môn đã có (xem `de/danh-muc.json`), vì "Trộn đề" gom theo tên môn.
+Tên môn viết giống hệt các đề cùng môn đã có (xem `de/danh-muc.json`), vì "Trộn đề" gom theo tên môn và mã HP.
 
 Môn chưa có đề nào thì dùng đúng tên người dùng đưa, viết hoa.
 
