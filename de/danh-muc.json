@@ -1,0 +1,29 @@
+[
+ {
+  "file": "MAU_GT1_20251.tex",
+  "exams": [
+   {
+    "label": "ĐỀ MẪU 1",
+    "title": "ĐỀ THI CUỐI KÌ MÔN GIẢI TÍCH I (ĐỀ MẪU) - Học kì 20251",
+    "subtitle": "Mã HP: MAU, nhóm ngành 0. Thời gian: 60 phút.",
+    "subject": "GIẢI TÍCH I (ĐỀ MẪU)",
+    "term": "20251",
+    "code": "MAU",
+    "minutes": 60,
+    "count": 5,
+    "points": 10
+   },
+   {
+    "label": "ĐỀ MẪU 2",
+    "title": "ĐỀ THI CUỐI KÌ MÔN GIẢI TÍCH I (ĐỀ MẪU) - Học kì 20251",
+    "subtitle": "Mã HP: MAU, nhóm ngành 0. Thời gian: 60 phút.",
+    "subject": "GIẢI TÍCH I (ĐỀ MẪU)",
+    "term": "20251",
+    "code": "MAU",
+    "minutes": 60,
+    "count": 5,
+    "points": 10
+   }
+  ]
+ }
+]
