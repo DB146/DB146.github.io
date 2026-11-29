@@ -1,0 +1,314 @@
+\documentclass[9pt,a5paper]{extarticle}
+\usepackage[T5]{fontenc}
+\usepackage[utf8]{inputenc}
+\usepackage[vietnamese]{babel}
+\usepackage{lmodern}            % chữ thường: Latin Modern Roman
+\usepackage{amsmath,amssymb}
+\usepackage{newtxmath}          % font toán newtx (nạp SAU amsmath, amssymb)
+\usepackage{enumitem}           % danh sách ý nhỏ a), b), c)
+\usepackage{tikz}               % khung nét đứt, hình vẽ
+\usepackage{fancyhdr}
+\usepackage{graphicx}
+\usepackage{eso-pic}            % watermark (tuỳ chọn)
+\usepackage[top=1.9cm,bottom=1cm,left=1cm,right=1.1cm,headheight=12pt]{geometry}
+
+\setlength{\parindent}{0pt}
+\setlength{\parskip}{0.8em}
+\raggedright % mọi câu căn lề trái
+
+% ---------- Header ----------
+\pagestyle{fancy}
+\fancyhf{}
+\lhead{\textbf{FaMI Rebel Clb}}
+\renewcommand{\headrulewidth}{0.4pt}
+\renewcommand{\footrulewidth}{0pt}
+
+% ---------- Watermark (tuỳ chọn) ----------
+% Bỏ comment nếu có fami_logo.jpg cùng thư mục với file .tex
+% \AddToShipoutPictureBG{\AtPageCenter{\makebox(0,0){%
+%   \includegraphics[width=0.7\paperwidth]{fami_logo.jpg}}}}
+
+% ---------- Danh sách ý nhỏ a), b), c) (xuống dòng, nhãn gõ tay) ----------
+\newlist{subs}{itemize}{1}
+\setlist[subs]{label={},leftmargin=2.4em,itemindent=-1.4em,labelsep=0pt,labelwidth=0pt,%
+  itemsep=0.25em,topsep=0.2em,parsep=0pt,partopsep=0pt}
+
+% ---------- Khung số đề ----------
+\newcommand{\boxsolid}[1]{\fbox{\textbf{#1}}}
+\newcommand{\boxdashed}[1]{\tikz[baseline=(n.base)]\node[draw,dashed,inner sep=3pt](n){\textbf{#1}};}
+
+% ---------- Đầu đề ----------
+% \examheadnonote{khung}{tiêu đề}{phụ đề}
+\newcommand{\examheadnonote}[3]{%
+  \noindent#1\par\vspace{0.6em}
+  \begin{center}
+    {\large\bfseries #2}\\[0.2em]
+    {\large\bfseries #3}
+  \end{center}
+  \vspace{-0.6em}
+}
+
+% ---------- Câu hỏi ----------
+\newcommand{\cau}[2]{\textbf{Câu #1 (#2).}\ }
+\newcommand{\Q}[2]{\textbf{Question #1 (#2).}\ }   % đề tiếng Anh
+
+% Hai ý ngắn đặt cạnh nhau trên một dòng: \twoparts{(a) ...}{(b) ...}
+\newcommand{\twoparts}[2]{%
+  \par\noindent\hspace{1.2em}%
+  \begin{minipage}[t]{0.45\linewidth}\raggedright #1\end{minipage}\hfill
+  \begin{minipage}[t]{0.45\linewidth}\raggedright #2\end{minipage}\par}
+
+% ---------- Ký hiệu ----------
+% (không định nghĩa \Q cho tập hữu tỉ vì \Q đã dùng cho Question)
+\newcommand{\R}{\mathbb{R}}
+\newcommand{\C}{\mathbb{C}}
+\newcommand{\Z}{\mathbb{Z}}
+\newcommand{\N}{\mathbb{N}}
+\newcommand{\sd}{\mathbin{\Delta}}
+\newcommand{\pmat}[1]{\begin{pmatrix}#1\end{pmatrix}}
+\newcommand{\bmat}[1]{\begin{bmatrix}#1\end{bmatrix}}
+% hệ phương trình: \sys một cột; \sysr hai cột (căn dấu =)
+\newcommand{\sys}[1]{\(\left\{\begin{array}{@{}l@{}}#1\end{array}\right.\)}
+\newcommand{\sysr}[1]{\(\left\{\begin{array}{@{}l@{\;}l@{}}#1\end{array}\right.\)}
+
+\begin{document}
+
+%====================================================== 2023.1 - MI1141 - ĐỀ 1
+\examheadnonote{\boxsolid{ĐỀ 1}}
+{ĐỀ THI CUỐI KÌ MÔN ĐẠI SỐ - Học kỳ 2023.1}
+{Mã HP: MI1141, nhóm ngành 1. Thời gian: 90 phút.}
+
+\cau{1}{1đ} Cho ánh xạ $f:\R\longrightarrow\R$, $f(x)=x^2-4x+2$ và tập hợp $A=[-1;7]$. Tìm $f^{-1}(A)$.
+
+\cau{2}{1đ} Tìm $\arg(z)$ với $z=\dfrac{(-1+i\sqrt3)^{17}(1+i)^{22}}{(\sqrt3-i)^{15}}$.
+
+\cau{3}{1đ} Tìm $m\in\R$ để hệ phương trình \sys{2x-y+3z+t=-1\\ x+3y-z+t=3\\ 5x+y+5z+6t=m} có nghiệm.
+
+\cau{4}{1đ} Cho ma trận $A=\pmat{1&-2&3&0\\2&1&-1&2\\4&-3&5&m\\-1&-8&11&-4}$. Tìm $m\in\R$ để $r(A)$ nhỏ nhất.
+
+\cau{5}{1đ} Ký hiệu $P_2[x]$ là không gian véc tơ các đa thức có bậc $\le2$. Cho ánh xạ tuyến tính $f:P_2[x]\to\R^3$ như sau:\\
+$f(a+bx+cx^2)=(2a+c,2b-c,a+3b-c)$. Tìm $\dim(\operatorname{Ker}f)$.
+
+\cau{6}{1,5đ} Trong $\R^2$ cho 4 véc tơ $u_1=(2;-1)$, $u_2=(1;2)$ và $v_1=(6;-2)$, $v_2=(-2;9)$. Một phép biến đổi tuyến tính $f:\R^2\to\R^2$ sao cho $f(u_k)=v_k$ $(k=\overline{1,2})$. Tìm ma trận của $f$ theo cơ sở chính tắc của $\R^2$.
+
+\cau{7}{1,5đ} Trong $P_2[x]$ cho 4 véc tơ $p_1=2-x+3x^2$; $p_2=-1+2x-x^2$; $q_1=5-x+8x^2$; $q_2=-1+5x+mx^2$. Tìm $m\in\R$ để $\operatorname{span}\{p_1,p_2\}=\operatorname{span}\{q_1,q_2\}$.
+
+\cau{8}{1đ} Cho đa thức $p(x)=(x-1)^5$ và $A=\pmat{2&-1&-1\\1&4&1\\-1&1&0}$. Tìm các trị riêng của ma trận $B=p(A)$.
+
+\cau{9}{1đ} Cho $V$ là không gian Euclide $n$ chiều $(n>2)$ với ký hiệu tích vô hướng là $\langle,\rangle$. Trong $V$ cho 2 véc tơ đơn vị trực giao với nhau $e_1,e_2$. Ký hiệu $W=\{x\in V\mid\langle x,e_1\rangle=\langle x,e_2\rangle=0\}$ là không gian con của $V$. Chứng minh $\dim W=n-2$.
+
+\newpage
+%====================================================== 2023.1 - MI1141 - ĐỀ 2
+\examheadnonote{\boxsolid{ĐỀ 2}}
+{ĐỀ THI CUỐI KÌ MÔN ĐẠI SỐ - Học kỳ 2023.1}
+{Mã HP: MI1141, nhóm ngành 1. Thời gian: 90 phút.}
+
+\cau{1}{1đ} Cho ánh xạ $f:\R\longrightarrow\R$, $f(x)=x^2-6x+3$ và tập hợp $A=[-2;10]$. Tìm $f^{-1}(A)$.
+
+\cau{2}{1đ} Tìm $\arg(z)$ với $z=\dfrac{(\sqrt3-i)^{17}(1+i\sqrt3)^{13}}{(1-i)^{15}}$.
+
+\cau{3}{1đ} Tìm $m\in\R$ để hệ \sys{x-2y+z+2t=2\\ 2x-y+2z-3t=m\\ 5x-7y+5z+3t=4} có nghiệm.
+
+\cau{4}{1đ} Cho ma trận $A=\pmat{1&-3&1&2\\2&1&-2&0\\7&-7&-1&6\\3&m&-5&-2}$. Tìm $m\in\R$ để $r(A)$ nhỏ nhất.
+
+\cau{5}{1đ} Ký hiệu $P_2[x]$ là không gian véc tơ các đa thức có bậc $\le2$. Cho ánh xạ tuyến tính $f:\R^3\to P_2[x]$ như sau:\\
+$f(a,b,c)=(a+2b)+(2a-b+c)x+(3a+b+c)x^2$. Tìm $\dim(\operatorname{Ker}f)$.
+
+\cau{6}{1,5đ} Trong $\R^2$ cho 4 véc tơ $u_1=(1,-2)$; $u_2=(2,1)$ và $v_1=(-4,5)$; $v_2=(-3,5)$. Một phép biến đổi tuyến tính $f:\R^2\to\R^2$ sao cho $f(u_k)=v_k$, $(k=\overline{1,2})$. Tìm ma trận của $f$ theo cơ sở chính tắc của $\R^2$.
+
+\cau{7}{1,5đ} Trong $P_2[x]$ cho 4 véc tơ $p_1=1+3x+x^2$; $p_2=-2+2x-3x^2$; $q_1=-3+7x-5x^2$; $q_2=7+mx+9x^2$. Tìm $m\in\R$ để $\operatorname{span}\{p_1,p_2\}=\operatorname{span}\{q_1,q_2\}$.
+
+\cau{8}{1đ} Cho đa thức $p(x)=(x+2)^4$ và $A=\pmat{1&1&3\\1&1&3\\1&3&3}$. Tìm các trị riêng của ma trận $B=p(A)$.
+
+\cau{9}{1đ} Cho $V$ là không gian Euclide $n$ chiều $(n>2)$ với ký hiệu tích vô hướng là $\langle,\rangle$. Trong $V$ cho 2 véc tơ đơn vị trực giao với nhau $e_1,e_2$. Ký hiệu $W=\{x\in V\mid\langle x,e_1\rangle=\langle x,e_2\rangle=0\}$ là không gian con của $V$. Chứng minh $\dim W=n-2$.
+
+\newpage
+%====================================================== 2023.1 - MI1141 - ĐỀ 3
+\examheadnonote{\boxsolid{ĐỀ 3}}
+{ĐỀ THI CUỐI KÌ MÔN ĐẠI SỐ - Học kỳ 2023.1}
+{Mã HP: MI1141, nhóm ngành 1. Thời gian: 90 phút.}
+
+\cau{1}{1đ} Cho các tập hợp $A=\{x\in\R\mid x^2-5x+4\le0\}$; $B=\{x\in\R\mid x^2-7x+10\le0\}$; $C=\{x\in\R\mid x^2-2x-3\le0\}$. Tìm tập hợp $D=(A\cap B)\setminus C$.
+
+\cau{2}{1đ} Giải phương trình ma trận
+\[\pmat{1&0&-2\\2&-1&1\\-7&3&-2}X=\pmat{-2&1\\-1&3\\1&-3}.\]
+
+\cau{3}{1đ} Cho $W\subset\R^4$ là không gian các nghiệm của hệ phương trình \sys{-x_1+3x_2+x_3+3x_4=0\\ x_1-2x_2-2x_3-5x_4=0\\ 2x_1-7x_2-7x_4=0}. Tìm $\dim W$.
+
+\cau{4}{1đ} Cho ánh xạ $f:\C\to\C$, $f(z)=2+z^5$. Tìm các phần tử của tập hợp $f^{-1}(\{1+i\sqrt3\})$.
+
+\cau{5}{1đ} Trong không gian $P_2[x]$ các đa thức có bậc $\le2$ cho 4 véc tơ $u_1=2-x+x^2$; $u_2=3+2x-2x^2$; $u_3=-1+x-x^2$; $v=3+3x+mx^2$. Tìm $m\in\R$ để $v\in\operatorname{span}\{u_1,u_2,u_3\}$.
+
+\cau{6}{1,5đ} Trong không gian $\R^3$ với tích vô hướng chính tắc hãy xây dựng một cơ sở trực chuẩn từ cơ sở $E=\{e_1=(1;0;-1);e_2=(0;1;-1);e_3=(1;1;0)\}$ bằng phương pháp trực giao hóa Gram-Schmidt.
+
+\cau{7}{1,5đ} Cho ánh xạ tuyến tính $f:\R^4\to P_2[x]$ xác định bởi $f(a,b,c,d)=(2a-b+c-d)+(a-b+2c+d)x+(3a-2b+3c)x^2$. Tìm $\dim(\operatorname{Im}f)$.
+
+\cau{8}{1đ} Gọi $z_k$, $(k=\overline{1,8})$ là các nghiệm của phương trình $\sum_{k=0}^{8}z^k=0$ trong trường số phức. Tính $S=\sum_{k=1}^{8}z_k^{5}$.
+
+\cau{9}{1đ} Cho đa thức $p(x)=ax^3+bx^2+cx+d$ và $A$ là ma trận vuông cấp $n$ có trị riêng là $\lambda\in\R$. Tính định thức ma trận $B=p(A)-p(\lambda)E$ trong đó $E$ là ma trận đơn vị cấp $n$.
+
+\newpage
+%====================================================== 2023.1 - MI1141 - ĐỀ 4
+\examheadnonote{\boxsolid{ĐỀ 4}}
+{ĐỀ THI CUỐI KÌ MÔN ĐẠI SỐ - Học kỳ 2023.1}
+{Mã HP: MI1141, nhóm ngành 1. Thời gian: 90 phút.}
+
+\cau{1}{1đ} Cho các tập hợp $A=\{x\in\R\mid x^2-6x+5\le0\}$; $B=\{x\in\R\mid x^2-8x+12\le0\}$; $C=\{x\in\R\mid x^2-x-6\le0\}$. Tìm tập hợp $D=(A\cap B)\setminus C$.
+
+\cau{2}{1đ} Giải phương trình ma trận
+\[X\pmat{-1&2&0\\3&-1&2\\-7&2&-5}=\pmat{3&1&-1\\-1&3&2}.\]
+
+\cau{3}{1đ} Cho $W\subset\R^4$ là không gian các nghiệm của hệ phương trình \sys{2x_1-3x_2+2x_3-3x_4=0\\ -x_1+2x_2-3x_3+5x_4=0\\ 3x_1-4x_2+x_3-x_4=0}. Tìm $\dim W$.
+
+\cau{4}{1đ} Cho ánh xạ $f:\C\to\C$, $f(z)=z^6-i$. Tìm các phần tử của tập hợp $f^{-1}(\{-\sqrt3\})$.
+
+\cau{5}{1đ} Trong không gian $P_2[x]$ các đa thức có bậc $\le2$ cho 4 véc tơ $u_1=2-x$; $u_2=1+3x+7x^2$; $u_3=-3+2x+x^2$; $v=3+7x+mx^2$. Tìm $m\in\R$ để $v\in\operatorname{span}\{u_1,u_2,u_3\}$.
+
+\cau{6}{1,5đ} Trong không gian $\R^3$ với tích vô hướng chính tắc hãy xây dựng một cơ sở trực chuẩn từ cơ sở $E=\{e_1=(0;-1;2);e_2=(1;-1;3);e_3=(1;-3;2)\}$ bằng phương pháp trực giao hóa Gram-Schmidt.
+
+\cau{7}{1,5đ} Cho ánh xạ tuyến tính $f:P_2[x]\to\R^4$ xác định bởi $f(a+bx+cx^2)=(a+2b-c,2a-b+3c,4a+3b+c,a-3b+4c)$. Tìm $\dim(\operatorname{Im}f)$.
+
+\cau{8}{1đ} Gọi $z_k$, $(k=\overline{1,6})$ là các nghiệm của phương trình $\sum_{k=0}^{6}z^k=0$ trong trường số phức. Tính $S=\sum_{k=1}^{6}z_k^{9}$.
+
+\cau{9}{1đ} Cho đa thức $p(x)=ax^3+bx^2+cx+d$ và $A$ là ma trận vuông cấp $n$ có trị riêng là $\lambda\in\R$. Tính định thức ma trận $B=p(A)-p(\lambda)E$ trong đó $E$ là ma trận đơn vị cấp $n$.
+
+\newpage
+%====================================================== 2023.1 - MI1142 - ĐỀ 5
+\examheadnonote{\boxsolid{ĐỀ 5}}
+{ĐỀ THI CUỐI KÌ MÔN ĐẠI SỐ - Học kì 20231}
+{Mã HP: MI1142, nhóm ngành 2. Thời gian: 90 phút.}
+
+\cau{1}{1đ} Cho $A=(-\infty,4),B=[1,+\infty),C=(3,+\infty)$ và $D=(-\infty,2)$. Xác định tập hợp $[(A\cap B)\setminus C]\cup D$.
+
+\cau{2}{1đ} Tìm nghiệm phức của phương trình: $z-4i\bar z+15=0$.
+
+\cau{3}{1đ} Tìm $m$ để hệ vectơ sau độc lập tuyến tính
+\[\{(1,m-1,0),(0,0,m),(m^2-m,m,0)\}.\]
+
+\cau{4}{1đ} Cho ánh xạ tuyến tính $f:\R^3\to\R^3$ xác định bởi $f(x_1,x_2,x_3)=(x_1-x_2+2x_3,x_2+2x_3,-x_1+2x_2)$. Tìm một cơ sở của $\operatorname{Im}(f)$.
+
+\cau{5}{2đ} Cho ánh xạ tuyến tính $f:\R^2\to\R^2$ xác định bởi $f(1,0)=(0,1)$, và $f(1,1)=(2,0)$.
+\begin{subs}
+\item (a) Tìm các giá trị riêng của ánh xạ tuyến tính $f$.
+\item (b) Tìm một cơ sở trong $\R^2$ để ma trận của $f$ theo hệ cơ sở đó có dạng chéo.
+\end{subs}
+
+\cau{6}{2đ} Trong không gian $P_2[x]$, cho các đa thức
+\[p_1=1+2x+x^2,\ p_2=4+2x+x^2,\ p_3=10+2x+x^2.\]
+\begin{subs}
+\item (a) Tìm một cơ sở và số chiều của không gian $W=\operatorname{span}\{p_1,p_2,p_3\}$.
+\item (b) Xác định $m$ để $p=1+mx+x^2$ thuộc $W$.
+\end{subs}
+
+\cau{7}{2đ} Trong không gian $\R^3$, xét tích vô hướng $\langle u,v\rangle=2u_1v_1+u_2v_2+u_3v_3$, với $u=(u_1,u_2,u_3)$, $v=(v_1,v_2,v_3)$. Cho $p=(m^2,2m+1,2)$ và $q=(1,1,1)$.
+\begin{subs}
+\item (a) Tìm $m$ để $\langle p,q\rangle$ đạt giá trị nhỏ nhất.
+\item (b) Tìm một cơ sở trực giao của không gian $H=\{u\in\R^3\mid u\perp q\}$.
+\end{subs}
+
+\newpage
+%====================================================== 2023.1 - MI1142 - ĐỀ 6
+\examheadnonote{\boxsolid{ĐỀ 6}}
+{ĐỀ THI CUỐI KÌ MÔN ĐẠI SỐ - Học kì 20231}
+{Mã HP: MI1142, nhóm ngành 2. Thời gian: 90 phút.}
+
+\cau{1}{1đ} Cho $A=(-\infty,3),B=[0,+\infty),C=(2,+\infty)$ và $D=(-\infty,1)$. Xác định tập hợp $[(A\cap B)\setminus C]\cup D$.
+
+\cau{2}{1đ} Tìm nghiệm phức của phương trình: $z-2i\bar z+9=0$.
+
+\cau{3}{1đ} Tìm $m$ để hệ vectơ sau độc lập tuyến tính
+\[\{(1,0,m^2-m),(m-1,0,m),(0,m,0)\}.\]
+
+\cau{4}{1đ} Cho ánh xạ tuyến tính $f:\R^3\to\R^3$ xác định bởi $f(x_1,x_2,x_3)=(x_2+2x_3,-x_1+2x_2,x_1-x_2+2x_3)$. Tìm một cơ sở của $\operatorname{Im}(f)$.
+
+\cau{5}{2đ} Cho ánh xạ tuyến tính $f:\R^2\to\R^2$ xác định bởi $f(0,1)=(1,0)$, và $f(1,1)=(0,2)$.
+\begin{subs}
+\item (a) Tìm các giá trị riêng của ánh xạ tuyến tính $f$.
+\item (b) Tìm một cơ sở trong $\R^2$ để ma trận của $f$ theo hệ cơ sở đó có dạng chéo.
+\end{subs}
+
+\cau{6}{2đ} Trong không gian $P_2[x]$, cho các đa thức
+\[p_1=1+2x+x^2,\ p_2=4+2x+x^2,\ p_3=7+2x+x^2.\]
+\begin{subs}
+\item (a) Tìm một cơ sở và số chiều của không gian $W=\operatorname{span}\{p_1,p_2,p_3\}$.
+\item (b) Xác định $m$ để $p=1+mx+x^2$ thuộc $W$.
+\end{subs}
+
+\cau{7}{2đ} Trong không gian $\R^3$, xét tích vô hướng $\langle u,v\rangle=u_1v_1+u_2v_2+2u_3v_3$, với $u=(u_1,u_2,u_3)$, $v=(v_1,v_2,v_3)$. Cho $p=(2m^2,2m+1,2)$ và $q=(1,1,1)$.
+\begin{subs}
+\item (a) Tìm $m$ để $\langle p,q\rangle$ đạt giá trị nhỏ nhất.
+\item (b) Tìm một cơ sở trực giao của không gian $H=\{u\in\R^3\mid u\perp q\}$.
+\end{subs}
+
+\newpage
+%====================================================== 2023.1 - MI1143 - ĐỀ 7
+\examheadnonote{\boxsolid{ĐỀ 7}}
+{ĐỀ THI CUỐI KÌ MÔN ĐẠI SỐ - Học kì 2023.1}
+{Mã HP: MI1143, nhóm ngành 3. Thời gian: 90 phút.}
+
+\cau{1}{1đ} Tìm tất cả các số phức $z$ thỏa mãn $z^2+(2+i)z=1+5i$.
+
+\cau{2}{1đ} Tìm ma trận $X$ thỏa mãn
+\[\bmat{3&2\\2&7}X-2X=\bmat{2&-1\\3&2}.\]
+
+\cau{3}{1đ} Trong không gian $\R^3$, cho các véctơ $u_1=(1,3,2)$, $u_2=(1,2,-1)$, $u_3=(2,5,1)$. Tìm $m$ để $u=(1,1,m)$ thuộc $\operatorname{span}\{u_1,u_2,u_3\}$.
+
+\cau{4}{2đ} Cho ánh xạ tuyến tính $f:\R^3\to\R^3$ xác định bởi
+\[f(1,1,1)=(4,2,6),\ f(1,1,0)=(3,0,3),\ f(1,0,1)=(2,3,5).\]
+\begin{subs}
+\item (1) Tìm ma trận của $f$ đối với cơ sở chính tắc của $\R^3$.
+\item (2) Tìm $m$ để $(m,1,3)\in\ker(f)$.
+\end{subs}
+
+\cau{5}{2đ} Trong không gian $\R^3$ với tích vô hướng chuẩn, cho các véctơ $v_1=(1,1,-2)$, $v_2=(2,3,-3)$, $v_3=(3,4,-5)$. Đặt $V=\operatorname{span}\{v_1,v_2,v_3\}$.
+\begin{subs}
+\item (1) Xác định một cơ sở và số chiều của $V$.
+\item (2) Tìm hình chiếu vuông góc của $u=(1,-6,2)$ lên $V$.
+\end{subs}
+
+\cau{6}{1đ} Cho ánh xạ tuyến tính $f:\R^2\to\R^2$. Biết $f$ có vectơ riêng $(3,2)$ ứng với trị riêng 1 và có vectơ riêng $(2,1)$ ứng với trị riêng 2, tìm $f(4,3)$.
+
+\cau{7}{2đ}
+\begin{subs}
+\item (1) Tìm tất cả các trị riêng của ma trận
+\[\bmat{6&-2&-2\\-2&7&0\\-2&0&5}.\]
+\item (2) Tìm giá trị lớn nhất của $x^2+y^2+z^2$ với điều kiện $6x^2+7y^2+5z^2-4xy-4xz=1$.
+\end{subs}
+
+\newpage
+%====================================================== 2023.1 - MI1143 - ĐỀ 8
+\examheadnonote{\boxsolid{ĐỀ 8}}
+{ĐỀ THI CUỐI KÌ MÔN ĐẠI SỐ - Học kì 2023.1}
+{Mã HP: MI1143, nhóm ngành 3. Thời gian: 90 phút.}
+
+\cau{1}{1đ} Tìm tất cả các số phức $z$ thỏa mãn $z^2+(2-i)z=1-5i$.
+
+\cau{2}{1đ} Tìm ma trận $X$ thỏa mãn
+\[\bmat{3&2\\2&7}X-2X=\bmat{1&2\\3&-2}.\]
+
+% ??? u trùng u_1 nên đúng với mọi m; cần đối chiếu đề gốc
+\cau{3}{1đ} Trong không gian $\R^3$, cho các véctơ $u_1=(1,4,m)$, $u_2=(1,2,-1)$, $u_3=(2,5,1)$. Tìm $m$ để $u=(1,4,m)$ thuộc $\operatorname{span}\{u_1,u_2,u_3\}$.
+
+\cau{4}{2đ} Cho ánh xạ tuyến tính $f:\R^3\to\R^3$ xác định bởi
+\[f(1,1,1)=(2,2,4),\quad f(0,1,1)=(1,1,2),\quad f(1,0,1)=(0,3,3)\]
+\begin{subs}
+\item (1) Tìm ma trận của $f$ đối với cơ sở chính tắc của $\R^3$.
+\item (2) Tìm $m$ để $(m,1,1)\in\ker(f)$.
+\end{subs}
+
+\cau{5}{2đ} Trong không gian $\R^3$ với tích vô hướng chuẩn, cho các véctơ $v_1=(1,1,2)$, $v_2=(2,1,3)$, $v_3=(3,-1,2)$. Đặt $V=\operatorname{span}\{v_1,v_2,v_3\}$.
+\begin{subs}
+\item (1) Xác định một cơ sở và số chiều của $V$.
+\item (2) Tìm hình chiếu vuông góc của $u=(1,4,8)$ lên $V$.
+\end{subs}
+
+\cau{6}{1đ} Cho ánh xạ tuyến tính $f:\R^2\to\R^2$. Biết $f$ có vectơ riêng $(2,3)$ ứng với trị riêng 1 và có vectơ riêng $(1,2)$ ứng với trị riêng 2, tìm $f(1,3)$.
+
+\cau{7}{2đ}
+\begin{subs}
+\item (1) Tìm tất cả các trị riêng của ma trận
+\[\bmat{6&2&2\\2&5&0\\2&0&7}.\]
+\item (2) Tìm giá trị nhỏ nhất của $x^2+y^2+z^2$ với điều kiện $6x^2+5y^2+7z^2+4xy+4xz=1$.
+\end{subs}
+
+\end{document}
