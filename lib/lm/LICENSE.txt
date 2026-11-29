@@ -1,2 +1,0 @@
-Latin Modern fonts (c) B. Jackowski and J. M. Nowacki (GUST).
-Distributed under the GUST Font License: https://www.gust.org.pl/projects/e-foundry/licenses
