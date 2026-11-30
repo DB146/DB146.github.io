@@ -1,0 +1,91 @@
+{
+ "subjects": {
+  "phap-luat-dai-cuong": "Pháp luật đại cương"
+ },
+ "sets": [
+  {
+   "title": "Chương 1: Nhập môn Pháp luật đại cương",
+   "subject": "phap-luat-dai-cuong",
+   "file": "de/phap-luat-dai-cuong/chuong-1-nhap-mon-phap-luat-dai-cuong.html",
+   "count": 8
+  },
+  {
+   "title": "Chương 2: Những vấn đề cơ bản về Nhà nước (Phần 1)",
+   "subject": "phap-luat-dai-cuong",
+   "file": "de/phap-luat-dai-cuong/chuong-2-nhung-van-de-co-ban-ve-nha-nuoc-phan-1.html",
+   "count": 35
+  },
+  {
+   "title": "Chương 2: Những vấn đề cơ bản về Nhà nước (Phần 2)",
+   "subject": "phap-luat-dai-cuong",
+   "file": "de/phap-luat-dai-cuong/chuong-2-nhung-van-de-co-ban-ve-nha-nuoc-phan-2.html",
+   "count": 36
+  },
+  {
+   "title": "Chương 3: Những vấn đề cơ bản về Pháp luật (Phần 1)",
+   "subject": "phap-luat-dai-cuong",
+   "file": "de/phap-luat-dai-cuong/chuong-3-nhung-van-de-co-ban-ve-phap-luat-phan-1.html",
+   "count": 30
+  },
+  {
+   "title": "Chương 3: Những vấn đề cơ bản về Pháp luật (Phần 2)",
+   "subject": "phap-luat-dai-cuong",
+   "file": "de/phap-luat-dai-cuong/chuong-3-nhung-van-de-co-ban-ve-phap-luat-phan-2.html",
+   "count": 30
+  },
+  {
+   "title": "Chương 3: Những vấn đề cơ bản về Pháp luật (Phần 3)",
+   "subject": "phap-luat-dai-cuong",
+   "file": "de/phap-luat-dai-cuong/chuong-3-nhung-van-de-co-ban-ve-phap-luat-phan-3.html",
+   "count": 30
+  },
+  {
+   "title": "Chương 3: Những vấn đề cơ bản về Pháp luật (Phần 4)",
+   "subject": "phap-luat-dai-cuong",
+   "file": "de/phap-luat-dai-cuong/chuong-3-nhung-van-de-co-ban-ve-phap-luat-phan-4.html",
+   "count": 30
+  },
+  {
+   "title": "Chương 3: Những vấn đề cơ bản về Pháp luật (Phần 5)",
+   "subject": "phap-luat-dai-cuong",
+   "file": "de/phap-luat-dai-cuong/chuong-3-nhung-van-de-co-ban-ve-phap-luat-phan-5.html",
+   "count": 35
+  },
+  {
+   "title": "Chương 4: Các hệ thống pháp luật chủ yếu trên thế giới",
+   "subject": "phap-luat-dai-cuong",
+   "file": "de/phap-luat-dai-cuong/chuong-4-cac-he-thong-phap-luat-chu-yeu-tren-the-gioi.html",
+   "count": 6
+  },
+  {
+   "title": "Chương 5: Hệ thống pháp luật nước CHXHCN Việt Nam",
+   "subject": "phap-luat-dai-cuong",
+   "file": "de/phap-luat-dai-cuong/chuong-5-he-thong-phap-luat-nuoc-chxhcn-viet-nam.html",
+   "count": 22
+  },
+  {
+   "title": "Đề cuối kì",
+   "subject": "phap-luat-dai-cuong",
+   "file": "de/phap-luat-dai-cuong/de-cuoi-ki.html",
+   "count": 37
+  },
+  {
+   "title": "Đúng sai - Chương 1: Nhập môn Pháp luật đại cương",
+   "subject": "phap-luat-dai-cuong",
+   "file": "de/phap-luat-dai-cuong/dung-sai-chuong-1-nhap-mon-phap-luat-dai-cuong.html",
+   "count": 9
+  },
+  {
+   "title": "Đúng sai - Chương 2: Những vấn đề lý luận về Nhà nước",
+   "subject": "phap-luat-dai-cuong",
+   "file": "de/phap-luat-dai-cuong/dung-sai-chuong-2-nhung-van-de-ly-luan-ve-nha-nuoc.html",
+   "count": 30
+  },
+  {
+   "title": "Đúng sai - Chương 3: Nhà nước Cộng hòa xã hội chủ nghĩa Việt Nam",
+   "subject": "phap-luat-dai-cuong",
+   "file": "de/phap-luat-dai-cuong/dung-sai-chuong-3-nha-nuoc-cong-hoa-xa-hoi-chu-nghia-viet-nam.html",
+   "count": 16
+  }
+ ]
+}

@@ -1,0 +1,109 @@
+<!doctype html>
+<html lang="vi">
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width,initial-scale=1">
+<title>Chương 1: Nhập môn Pháp luật đại cương</title>
+<style>
+:root{color-scheme:light dark}
+body{font:16px/1.6 system-ui,sans-serif;max-width:44em;margin:2em auto;padding:0 1em}
+li{margin:1em 0;white-space:pre-line}
+.ok{font-weight:bold}
+</style>
+<h1>Chương 1: Nhập môn Pháp luật đại cương</h1>
+<ol id="list"></ol>
+<script type="application/json" id="quiz">{
+ "format": "quiz-v1",
+ "title": "Chương 1: Nhập môn Pháp luật đại cương",
+ "questions": [
+  {
+   "q": "Pháp luật đại cương nằm trong hệ thống của",
+   "options": [
+    "Ngành luật khoa học pháp lý cơ bản",
+    "Ngành luật khoa học pháp lý chuyên ngành liên quan",
+    "Ngành luật khoa học pháp lý quốc tế",
+    "Ngành luật khoa học pháp lý ứng dụng kỹ thuật"
+   ],
+   "answer": "A"
+  },
+  {
+   "q": "Pháp luật đại cương nghiên cứu những vấn đề cơ bản về cái gì?",
+   "options": [
+    "Nhà nước",
+    "Pháp Luật",
+    "Nhà nước và pháp luật",
+    "Kinh tế chính trị pháp luật"
+   ],
+   "answer": "C"
+  },
+  {
+   "q": "Nội dung của môn học pháp luật đại cương?",
+   "options": [
+    "Những vấn đề cơ bản về nhà nước và pháp luật",
+    "Các hệ thống pháp luật trên thế giới",
+    "Các ngành luật chính trong hệ thống pháp luật Việt Nam",
+    "Cả ba đáp án trên"
+   ],
+   "answer": "D"
+  },
+  {
+   "q": "Pháp luật đại cương là ngành khoa học thuộc:",
+   "options": [
+    "Khoa học xã hội",
+    "Khoa học kỹ thuật",
+    "Khoa học chính trị",
+    "Khoa học pháp lý"
+   ],
+   "answer": "D"
+  },
+  {
+   "q": "Khi nghiên cứu về nhà nước và pháp luật thì nó gắn liền với phương pháp nghiên cứu nào",
+   "options": [
+    "Trực quan sinh động",
+    "Duy vật biện chứng",
+    "Duy vật lịch sử",
+    "Duy vật biện chứng và duy vật lịch sử"
+   ],
+   "answer": "D"
+  },
+  {
+   "q": "Môn học Pháp luật đại cương thuộc lĩnh vực nào của khoa học xã hội",
+   "options": [
+    "Khoa học tâm lý",
+    "Khoa học chính trị - pháp lý",
+    "Khoa học văn hoá",
+    "Khoa học kinh tế"
+   ],
+   "answer": "B"
+  },
+  {
+   "q": "Trong lĩnh vực nghiên cứu khoa học pháp lý, pháp luật đại cương là",
+   "options": [
+    "Nghiên cứu những vấn đề nền tảng cốt lõi của nhà nước và pháp luật",
+    "Nghiên cứu về một nhà nước pháp luật cụ thể",
+    "Nghiên cứu về một kiểu nhà nước kiểu pháp luật cụ thể",
+    "Nghiên cứu về một hệ thống pháp luật của nhà nước"
+   ],
+   "answer": "A"
+  },
+  {
+   "q": "Khi nghiên cứu về pháp luật đại cương liên quan tới các lĩnh vực xã hội nào",
+   "options": [
+    "Lĩnh vực về văn hoá",
+    "Lĩnh vực về tư tưởng",
+    "Lĩnh vực về kinh tế",
+    "Tất cả các lĩnh vực đã nêu"
+   ],
+   "answer": "D"
+  }
+ ]
+}</script>
+<script>
+const d = JSON.parse(document.getElementById('quiz').textContent);
+const e = s => String(s).replace(/[&<>]/g, c => ({'&':'&amp;','<':'&lt;','>':'&gt;'}[c]));
+document.getElementById('list').innerHTML = d.questions.map(q => {
+  const body = Array.isArray(q.items)
+    ? q.items.map((it, k) => `<div>${it.text ? String.fromCharCode(97 + k) + ') ' + e(it.text) + ' ' : ''}<b>${it.answer ? 'Đúng' : 'Sai'}</b></div>`).join('')
+    : q.options.map((o, j) => `<div${q.answer == String.fromCharCode(65 + j) ? ' class="ok"' : ''}>${String.fromCharCode(65 + j)}. ${e(o)}</div>`).join('');
+  return `<li>${e(q.q)}${body}${q.explain ? `<div><i>${e(q.explain)}</i></div>` : ''}</li>`;
+}).join('');
+</script>

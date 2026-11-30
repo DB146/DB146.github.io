@@ -1,0 +1,89 @@
+<!doctype html>
+<html lang="vi">
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width,initial-scale=1">
+<title>Chương 4: Các hệ thống pháp luật chủ yếu trên thế giới</title>
+<style>
+:root{color-scheme:light dark}
+body{font:16px/1.6 system-ui,sans-serif;max-width:44em;margin:2em auto;padding:0 1em}
+li{margin:1em 0;white-space:pre-line}
+.ok{font-weight:bold}
+</style>
+<h1>Chương 4: Các hệ thống pháp luật chủ yếu trên thế giới</h1>
+<ol id="list"></ol>
+<script type="application/json" id="quiz">{
+ "format": "quiz-v1",
+ "title": "Chương 4: Các hệ thống pháp luật chủ yếu trên thế giới",
+ "questions": [
+  {
+   "q": "Nguồn luật chủ yếu của hệ thống Common Law là gì",
+   "options": [
+    "Án lệ",
+    "Văn bản pháp luật",
+    "Lẽ phải",
+    "Tập quán pháp"
+   ],
+   "answer": "A"
+  },
+  {
+   "q": "Hình thức tranh tụng được dùng chủ yếu trong hệ thống Common Law là hình thức nào",
+   "options": [
+    "Tranh tụng hành chính",
+    "Tranh tụng hình sự",
+    "Tranh tụng tại tòa",
+    "Tranh tụng dân sự"
+   ],
+   "answer": "C"
+  },
+  {
+   "q": "Dòng họ Civil Law còn có tên gọi khác là gì",
+   "options": [
+    "hệ thống pháp luật Anh - Mỹ",
+    "hệ thống pháp luật Hồi Giáo",
+    "hệ thống pháp luật Châu Mỹ Lục địa",
+    "hệ thống pháp luật Châu Âu Lục địa"
+   ],
+   "answer": "D"
+  },
+  {
+   "q": "Nguồn chủ yếu của hệ thống pháp luật Civil Law là",
+   "options": [
+    "Tập quán pháp",
+    "Án lệ",
+    "Các học thuyết pháp lý",
+    "Luật thành văn (Văn bản quy phạm pháp luật)"
+   ],
+   "answer": "D"
+  },
+  {
+   "q": "Hệ thống pháp luật Islamic Law còn được gọi",
+   "options": [
+    "hệ thống pháp luật hồi giáo",
+    "hệ thống pháp luật thông luật",
+    "cả 3 đáp án đều sai",
+    "hệ thống pháp luật dân luật"
+   ],
+   "answer": "A"
+  },
+  {
+   "q": "Điều kiện để xác định một quốc gia thuộc hệ thống pháp luật Islamic Law là",
+   "options": [
+    "Đạo hồi là quốc đạo của quốc gia",
+    "C. Đạo hồi được coi là tôn giáo của quốc gia đó",
+    "B. Quốc gia lấy quy định trong kinh thánh của Đạo hồi làm luật",
+    "A, B đúng"
+   ],
+   "answer": "D"
+  }
+ ]
+}</script>
+<script>
+const d = JSON.parse(document.getElementById('quiz').textContent);
+const e = s => String(s).replace(/[&<>]/g, c => ({'&':'&amp;','<':'&lt;','>':'&gt;'}[c]));
+document.getElementById('list').innerHTML = d.questions.map(q => {
+  const body = Array.isArray(q.items)
+    ? q.items.map((it, k) => `<div>${it.text ? String.fromCharCode(97 + k) + ') ' + e(it.text) + ' ' : ''}<b>${it.answer ? 'Đúng' : 'Sai'}</b></div>`).join('')
+    : q.options.map((o, j) => `<div${q.answer == String.fromCharCode(65 + j) ? ' class="ok"' : ''}>${String.fromCharCode(65 + j)}. ${e(o)}</div>`).join('');
+  return `<li>${e(q.q)}${body}${q.explain ? `<div><i>${e(q.explain)}</i></div>` : ''}</li>`;
+}).join('');
+</script>
