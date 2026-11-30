@@ -74,10 +74,12 @@ async function load() {
 }
 
 // ---- câu hỏi: hai loại ----
-// 'options' + answer "B": chọn 1 đáp án.  'items' [{text, answer: true|false}]: đề bài + các ý đúng/sai.
+// 'options' + answer "B": chọn 1 đáp án; answer "AC": phải chọn đủ mọi đáp án đúng.  'items' [{text, answer: true|false}]: đề bài + các ý đúng/sai.
 const isTF = x => Array.isArray(x.q.items);
-const key = x => x.q.answer.toUpperCase().charCodeAt(0) - 65;
-const fresh = q => Array.isArray(q.items) ? q.items.map(() => null) : null;
+const keys = x => [...x.q.answer.toUpperCase()].map(c => c.charCodeAt(0) - 65);
+const isMulti = x => !isTF(x) && x.q.answer.length > 1;
+// sel: mảng theo ý (đúng/sai), mảng chỉ số đã tích (nhiều đáp án), hoặc một chỉ số
+const fresh = q => Array.isArray(q.items) ? q.items.map(() => null) : q.answer.length > 1 ? [] : null;
 // Giữ nguyên thứ tự khi lựa chọn tham chiếu nhau ("Cả B và C", "Tất cả đều đúng") hoặc toàn số, vì trộn sẽ làm sai nghĩa.
 const REF = o => /(^|[\s,(])[A-F]([\s,.)]|$)/.test(o) || /đáp án|phương án|đều đúng|đều sai|tất cả|cả ba|cả bốn|nêu trên|\btrên[\s.]*$/i.test(o);
 const fixedOrder = q => q.options.some(REF) || q.options.every(o => /^[\d.,\s]+$/.test(o));
@@ -86,11 +88,13 @@ const order = q => {
   if (!fixedOrder(q)) for (let i = o.length - 1; i > 0; i--) { const j = Math.floor(Math.random() * (i + 1)); [o[i], o[j]] = [o[j], o[i]]; }
   return o;
 };
-const fresh2 = q => ({sel: fresh(q), ord: Array.isArray(q.items) ? null : order(q)});
+const fresh2 = q => ({sel: fresh(q), ord: Array.isArray(q.items) ? null : order(q), done: false});
 const itemShown = (x, k) => mode == 'instant' ? x.sel[k] !== null : submitted;
-const answered = x => isTF(x) ? x.sel.every(v => v !== null) : x.sel !== null;
+// nhiều đáp án: chế độ "ngay" chỉ chấm sau khi bấm Xác nhận
+const answered = x => isTF(x) ? x.sel.every(v => v !== null) : isMulti(x) ? (mode == 'instant' ? x.done : x.sel.length > 0) : x.sel !== null;
 const shown = x => mode == 'instant' ? answered(x) : submitted;
-const right = x => isTF(x) ? x.q.items.every((it, k) => x.sel[k] === it.answer) : x.sel === key(x);
+const right = x => isTF(x) ? x.q.items.every((it, k) => x.sel[k] === it.answer)
+  : isMulti(x) ? x.sel.length == keys(x).length && keys(x).every(j => x.sel.includes(j)) : x.sel === keys(x)[0];
 
 // ---- màn hình chọn đề ----
 function home() {
@@ -140,8 +144,12 @@ function qHTML(x, i) {
       res = `<div class="${right(x) ? 'ok' : 'no'}">${one ? (right(x) ? 'Đúng' : 'Sai — đáp án: ' + (q.items[0].answer ? 'Đúng' : 'Sai')) : `Đúng ${n}/${q.items.length} ý`}</div>`;
     }
   } else {
-    body = x.ord.map((j, p) => [q.options[j], j, p]).map(([o, j, p]) => `<label class="${s ? (j == key(x) ? 'ok' : x.sel === j ? 'no' : '') : ''}"><input type="radio" name="q${i}" value="${j}" ${x.sel === j ? 'checked' : ''} ${s ? 'disabled' : ''}> ${L(p)}. ${esc(o)}</label>`).join('');
-    if (s) res = `<div class="${right(x) ? 'ok' : 'no'}">${right(x) ? 'Đúng' : 'Sai — đáp án: ' + L(x.ord.indexOf(key(x)))}</div>`;
+    const multi = isMulti(x), k = keys(x), has = j => multi ? x.sel.includes(j) : x.sel === j;
+    const locked = s && mode == 'instant' || submitted;
+    body = (multi ? '<div><small>Chọn tất cả đáp án đúng</small></div>' : '') + x.ord.map((j, p) =>
+      `<label class="${s ? (k.includes(j) ? 'ok' : has(j) ? 'no' : '') : ''}"><input type="${multi ? 'checkbox' : 'radio'}" name="q${i}" value="${j}" ${has(j) ? 'checked' : ''} ${locked ? 'disabled' : ''}> ${L(p)}. ${esc(q.options[j])}</label>`).join('');
+    if (multi && mode == 'instant' && !x.done) body += `<p><button data-act="check" ${x.sel.length ? '' : 'disabled'}>Xác nhận</button></p>`;
+    if (s) res = `<div class="${right(x) ? 'ok' : 'no'}">${right(x) ? 'Đúng' : 'Sai — đáp án: ' + k.map(j => x.ord.indexOf(j)).sort().map(L).join(', ')}</div>`;
   }
   if (s && q.explain) res += `<div>${esc(q.explain)}</div>`;
   return `<section data-i="${i}"><div class="q">${i + 1}. ${esc(q.q)}${showSet ? ` <small>[${esc(x.set)}]</small>` : ''}</div>${body}${res}</section>`;
@@ -191,6 +199,11 @@ app.addEventListener('click', e => {
   else if (a == 'go') go(+b.dataset.i);
   else if (a == 'toc') { tocOpen = !tocOpen; quiz(); }
   else if (a == 'reset') { qs.forEach(x => Object.assign(x, fresh2(x.q))); shuffle(qs); submitted = false; cur = 0; go(0); }
+  else if (a == 'check') {
+    qs[cur].done = true; quiz();
+    const i = cur;
+    if (i < qs.length - 1) timer = setTimeout(() => cur == i && go(i + 1), right(qs[i]) ? 1000 : 2500);
+  }
   else if (a == 'submit') {
     const u = qs.filter(x => !answered(x)).length;
     if (u && !confirm(`Còn ${u} câu chưa trả lời. Vẫn nộp bài?`)) return;
@@ -206,6 +219,11 @@ app.addEventListener('change', e => {
   const sec = t.closest('section'); if (!sec) return;
   const i = +sec.dataset.i, x = qs[i];
   if (isTF(x)) { const k = +t.dataset.k; if (mode == 'instant' && x.sel[k] !== null) return; x.sel[k] = t.value == '1'; }
+  else if (isMulti(x)) {
+    if (mode == 'instant' && x.done) return;
+    x.sel = t.checked ? [...x.sel, +t.value] : x.sel.filter(j => j !== +t.value);
+    return quiz(); // không tự sang câu: còn có thể tích thêm
+  }
   else { if (mode == 'instant' && x.sel !== null) return; x.sel = +t.value; }
   quiz();
   // instant: hiện đáp án rồi sau 1 giây tự sang câu sau; nộp-bài: trả lời xong (câu một lựa chọn) sang câu sau ngay

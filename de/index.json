@@ -1,8 +1,45 @@
 {
  "subjects": {
+  "duong-loi-quoc-phong": "Đường lối quốc phòng",
   "phap-luat-dai-cuong": "Pháp luật đại cương"
  },
  "sets": [
+  {
+   "title": "Đường lối quốc phòng - Đề 1.01",
+   "subject": "duong-loi-quoc-phong",
+   "file": "de/duong-loi-quoc-phong/duong-loi-quoc-phong-de-1-01.html",
+   "count": 20
+  },
+  {
+   "title": "Đường lối quốc phòng - Đề 1.02",
+   "subject": "duong-loi-quoc-phong",
+   "file": "de/duong-loi-quoc-phong/duong-loi-quoc-phong-de-1-02.html",
+   "count": 20
+  },
+  {
+   "title": "Đường lối quốc phòng - Đề 1.03",
+   "subject": "duong-loi-quoc-phong",
+   "file": "de/duong-loi-quoc-phong/duong-loi-quoc-phong-de-1-03.html",
+   "count": 20
+  },
+  {
+   "title": "Đường lối quốc phòng - Đề ĐL01",
+   "subject": "duong-loi-quoc-phong",
+   "file": "de/duong-loi-quoc-phong/duong-loi-quoc-phong-de-dl01.html",
+   "count": 25
+  },
+  {
+   "title": "Đường lối quốc phòng - Đề ĐL04",
+   "subject": "duong-loi-quoc-phong",
+   "file": "de/duong-loi-quoc-phong/duong-loi-quoc-phong-de-dl04.html",
+   "count": 25
+  },
+  {
+   "title": "Đường lối quốc phòng - Đề L05",
+   "subject": "duong-loi-quoc-phong",
+   "file": "de/duong-loi-quoc-phong/duong-loi-quoc-phong-de-l05.html",
+   "count": 20
+  },
   {
    "title": "Chương 1: Nhập môn Pháp luật đại cương",
    "subject": "phap-luat-dai-cuong",
