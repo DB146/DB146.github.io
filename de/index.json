@@ -5,21 +5,21 @@
  },
  "sets": [
   {
-   "title": "Đường lối quốc phòng - Đề 1.01",
+   "title": "Đường lối quốc phòng - Đề 1",
    "subject": "duong-loi-quoc-phong",
-   "file": "de/duong-loi-quoc-phong/duong-loi-quoc-phong-de-1-01.html",
+   "file": "de/duong-loi-quoc-phong/duong-loi-quoc-phong-de-1.html",
    "count": 20
   },
   {
-   "title": "Đường lối quốc phòng - Đề 1.02",
+   "title": "Đường lối quốc phòng - Đề 2",
    "subject": "duong-loi-quoc-phong",
-   "file": "de/duong-loi-quoc-phong/duong-loi-quoc-phong-de-1-02.html",
+   "file": "de/duong-loi-quoc-phong/duong-loi-quoc-phong-de-2.html",
    "count": 20
   },
   {
-   "title": "Đường lối quốc phòng - Đề 1.03",
+   "title": "Đường lối quốc phòng - Đề 3",
    "subject": "duong-loi-quoc-phong",
-   "file": "de/duong-loi-quoc-phong/duong-loi-quoc-phong-de-1-03.html",
+   "file": "de/duong-loi-quoc-phong/duong-loi-quoc-phong-de-3.html",
    "count": 20
   },
   {
@@ -44,7 +44,7 @@
    "title": "Đường lối quốc phòng - Đề 7",
    "subject": "duong-loi-quoc-phong",
    "file": "de/duong-loi-quoc-phong/duong-loi-quoc-phong-de-7.html",
-   "count": 79
+   "count": 77
   },
   {
    "title": "Chương 1: Nhập môn Pháp luật đại cương",
