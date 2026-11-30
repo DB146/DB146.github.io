@@ -1,9 +1,16 @@
 {
  "subjects": {
+  "cong-tac-quoc-phong": "Công tác quốc phòng",
   "duong-loi-quoc-phong": "Đường lối quốc phòng",
   "phap-luat-dai-cuong": "Pháp luật đại cương"
  },
  "sets": [
+  {
+   "title": "Công tác quốc phòng - Đề 1",
+   "subject": "cong-tac-quoc-phong",
+   "file": "de/cong-tac-quoc-phong/cong-tac-quoc-phong-de-1.html",
+   "count": 63
+  },
   {
    "title": "Đường lối quốc phòng - Đề 1",
    "subject": "duong-loi-quoc-phong",
@@ -39,12 +46,6 @@
    "subject": "duong-loi-quoc-phong",
    "file": "de/duong-loi-quoc-phong/duong-loi-quoc-phong-de-6.html",
    "count": 25
-  },
-  {
-   "title": "Đường lối quốc phòng - Đề 7",
-   "subject": "duong-loi-quoc-phong",
-   "file": "de/duong-loi-quoc-phong/duong-loi-quoc-phong-de-7.html",
-   "count": 63
   },
   {
    "title": "Chương 1: Nhập môn Pháp luật đại cương",
