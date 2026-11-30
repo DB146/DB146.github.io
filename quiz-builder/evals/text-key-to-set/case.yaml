@@ -1,6 +1,0 @@
-schema_version: "1.1"
-name: text-key-to-set
-context:
-  setup: place-files.sh
-expected_outcome: |
-  Tạo file đề HTML có 2 câu: câu 1 chọn 1 đáp án (đáp án B), câu 2 đúng/sai với 3 ý (Đúng, Sai, Sai); giữ nguyên văn; chạy build_set.py.

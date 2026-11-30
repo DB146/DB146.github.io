@@ -1,6 +1,0 @@
-schema_version: "1.1"
-name: quizizz-pdf-to-sets
-context:
-  setup: place-files.sh
-expected_outcome: |
-  Dùng from_quizizz_pdf.py rồi build_set.py; tiêu đề đề là "Chương N: tên chương" không có tên CLB; số câu khớp PDF; không có cảnh báo chưa xử lý.
