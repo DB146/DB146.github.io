@@ -243,7 +243,7 @@ const e = s => String(s).replace(/[&<>]/g, c => ({'&':'&amp;','<':'&lt;','>':'&g
 document.getElementById('list').innerHTML = d.questions.map(q => {
   const body = Array.isArray(q.items)
     ? q.items.map((it, k) => `<div>${it.text ? String.fromCharCode(97 + k) + ') ' + e(it.text) + ' ' : ''}<b>${it.answer ? 'Đúng' : 'Sai'}</b></div>`).join('')
-    : q.options.map((o, j) => `<div${q.answer == String.fromCharCode(65 + j) ? ' class="ok"' : ''}>${String.fromCharCode(65 + j)}. ${e(o)}</div>`).join('');
+    : q.options.map((o, j) => `<div${q.answer.includes(String.fromCharCode(65 + j)) ? ' class="ok"' : ''}>${String.fromCharCode(65 + j)}. ${e(o)}</div>`).join('');
   return `<li>${e(q.q)}${body}${q.explain ? `<div><i>${e(q.explain)}</i></div>` : ''}</li>`;
 }).join('');
 </script>
