@@ -28,24 +28,23 @@ function editor() {
 <select data-f="tf" data-k="${k}"><option value="1" ${it.answer ? 'selected' : ''}>Đúng</option><option value="0" ${it.answer ? '' : 'selected'}>Sai</option></select>${del(k, 1)}</div>`).join('')
     : q.options.map((o, k) => `<div class="row"><label><input type="checkbox" data-f="key" data-k="${k}" ${q.answer.includes(L(k)) ? 'checked' : ''}> ${L(k)}</label>
 <textarea data-f="opt" data-k="${k}" rows="2">${esc(o)}</textarea>${del(k, 2)}</div>`).join('');
-  app.innerHTML = `<header><button data-ed="close">← Quay lại</button> <button data-ed="save">Lưu trên máy này</button>
+  app.innerHTML = `<header><button data-ed="close">← Quay lại</button> <button data-ed="save">Lưu cục bộ</button>
 ${ed.docs.length > 1 ? `<div class="bar"><select data-f="set" aria-label="Đề đang sửa">${ed.docs.map((x, k) => `<option value="${k}" ${k == ed.n ? 'selected' : ''}>${k + 1}/${ed.docs.length} · ${esc(x.title)}</option>`).join('')}</select></div>` : ''}
-<div class="bar"><button data-ed="prev" ${d.i ? '' : 'disabled'}>‹ Trước</button><span>Câu <input type="number" data-f="goto" min="1" max="${n}" value="${d.i + 1}">/${n}</span><button data-ed="next" ${d.i < n - 1 ? '' : 'disabled'}>Sau ›</button></div></header>
+<div class="bar"><button data-ed="prev" ${d.i ? '' : 'disabled'}>‹ Trước</button><span>Câu <input type="number" data-f="goto" min="1" max="${n}" value="${d.i + 1}">/${n} <button data-ed="delq" ${n > 1 ? '' : 'disabled'}>Xóa</button></span><button data-ed="next" ${d.i < n - 1 ? '' : 'disabled'}>Sau ›</button></div></header>
 <h2>Sửa: ${esc(d.title)}</h2>
 <p role="status">${esc(ed.msg)}</p>
 <section class="edit">
 <label>Câu hỏi<textarea data-f="q" rows="4">${esc(q.q)}</textarea></label>
 <p><small>${q.items ? 'Đúng/sai. Câu một phát biểu thì để trống ô ý.' : 'Tích vào mọi đáp án đúng.'}</small></p>
 ${rows}
-<p><button data-ed="addrow" ${!q.items && q.options.length >= 26 ? 'disabled' : ''}>${q.items ? '+ Thêm ý' : '+ Thêm lựa chọn'}</button></p>
+<p><button data-ed="addrow" ${!q.items && q.options.length >= 26 ? 'disabled' : ''}>Thêm</button></p>
 <label>Giải thích (không bắt buộc)<textarea data-f="explain" rows="2">${esc(q.explain || '')}</textarea></label>
 </section>
-<p><button data-ed="addq">+ Câu chọn đáp án</button> <button data-ed="addtf">+ Câu đúng/sai</button> <button data-ed="delq" ${n > 1 ? '' : 'disabled'}>Xóa câu này</button></p>
+<p><button data-ed="addq">+ Câu chọn đáp án</button> <button data-ed="addtf">+ Câu đúng/sai</button></p>
 <p><button data-ed="download">Tải file đề</button> ${s.base ? '<button data-ed="restore">Bỏ bản sửa, dùng lại bản gốc</button>' : ''}</p>
-${ed.docs.some(x => setOf(x).file) ? `<details><summary>Gửi lên GitHub (cập nhật cho mọi người)</summary>
-<p><small>Cần <a href="https://github.com/settings/personal-access-tokens/new" target="_blank" rel="noopener">fine-grained token</a> chỉ cho repo ${REPO}, quyền Contents và Pull requests: Read and write. Mọi đề đã sửa trong màn hình này được gộp thành một commit, thêm vào pull request đang mở gần nhất (chưa có thì tạo mới). Bạn merge thì trang mới cập nhật.</small></p>
+${ed.docs.some(x => setOf(x).file) ? `<details><summary>Tạo pull request</summary>
 <p><input type="password" id="token" autocomplete="off" placeholder="github_pat_…" value="${esc(read(() => JSON.stringify(localStorage.getItem(TOKEN_KEY) || ''), ''))}"></p>
-<p><label><input type="checkbox" id="remember" ${read(() => JSON.stringify(!!localStorage.getItem(TOKEN_KEY)), false) ? 'checked' : ''}> Ghi nhớ token trên máy này (đừng chọn nếu là máy dùng chung)</label></p>
+<p><label><input type="checkbox" id="remember" ${read(() => JSON.stringify(!!localStorage.getItem(TOKEN_KEY)), false) ? 'checked' : ''}> Ghi nhớ</label></p>
 <p><button data-ed="pr">Gửi lên GitHub</button></p><p id="prstat" role="status"></p></details>` : ''}`;
 }
 
