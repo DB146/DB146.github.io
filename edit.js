@@ -41,7 +41,7 @@ ${rows}
 <label>Giải thích (không bắt buộc)<textarea data-f="explain" rows="2">${esc(q.explain || '')}</textarea></label>
 </section>
 <p><button data-ed="addq">+ Câu chọn đáp án</button> <button data-ed="addtf">+ Câu đúng/sai</button></p>
-<p><button data-ed="download">Tải file đề</button> ${s.base ? '<button data-ed="restore">Bỏ bản sửa, dùng lại bản gốc</button>' : ''}</p>
+<p><button data-ed="download">Tải file đề</button> ${s.base ? '<button data-ed="restore">Khôi phục bản gốc</button>' : ''}</p>
 ${ed.docs.some(x => setOf(x).file) ? `<details><summary>Tạo pull request</summary>
 <p><input type="password" id="token" autocomplete="off" placeholder="github_pat_…" value="${esc(read(() => JSON.stringify(localStorage.getItem(TOKEN_KEY) || ''), ''))}"></p>
 <p><label><input type="checkbox" id="remember" ${read(() => JSON.stringify(!!localStorage.getItem(TOKEN_KEY)), false) ? 'checked' : ''}> Ghi nhớ</label></p>
@@ -98,7 +98,7 @@ function saveEdit() {
   save();
   cur = Math.max(0, Math.min(cur, qs.length - 1));
   ed.docs.forEach(d => d.dirty = false);
-  ed.msg = 'Đã lưu trên máy này.';
+  ed.msg = 'Đã lưu.';
   return true;
 }
 

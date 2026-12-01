@@ -134,7 +134,7 @@ ${sets.length || loading ? '' : '<p>Chưa có đề nào. Chọn file đề (.ht
 ${sets.map((s, i) => {
   const group = groupOf(s);
   const head = i && groupOf(sets[i - 1]) == group ? '' : `<h2><label><input type="checkbox" data-group="${esc(group)}"> ${esc(group)}</label></h2>`;
-  return `${head}<div class="set"><label><input type="checkbox" data-set="${i}" ${pick.has(s.title) ? 'checked' : ''}> ${esc(s.title)} (${s.questions.length} câu)${s.base ? ' <small>· đã sửa trên máy này</small>' : ''}</label></div>`;
+  return `${head}<div class="set"><label><input type="checkbox" data-set="${i}" ${pick.has(s.title) ? 'checked' : ''}> ${esc(s.title)} (${s.questions.length} câu)${s.base ? ' <small title="Đã sửa cục bộ">·</small>' : ''}</label></div>`;
 }).join('')}
 <p><button data-act="all">Chọn tất cả</button> <button data-act="edit">Sửa</button> <button data-act="del">Xóa</button></p>
 <p><label><input type="radio" name="mode" value="instant" ${mode == 'instant' ? 'checked' : ''}> Hiện đáp án ngay</label>
