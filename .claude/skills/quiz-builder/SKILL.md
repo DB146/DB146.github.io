@@ -8,7 +8,7 @@ description: "Biến file đáp án / đề thi (PDF, docx, xlsx, txt, ảnh, n�
 Repo `DB146/DB146.github.io` (public, trang https://db146.github.io/) gồm:
 
 - `index.html`: engine làm bài, tự tải đề từ `de/`.
-- `edit.js`: trình sửa đề trên web (lưu trong trình duyệt, tải file, hoặc tạo pull request bằng token của người dùng). File đề nó sinh ra phải giống `tools/build_set.py`; đổi định dạng thì sửa cả hai.
+- `edit.js`: trình sửa đề trên web (lưu trong trình duyệt, tải file, hoặc gửi commit lên pull request bằng token của người dùng). File đề nó sinh ra phải giống `tools/build_set.py`; đổi định dạng thì sửa cả hai.
 - `sw.js`, `manifest.webmanifest`, `icons/`: phần PWA (cài như ứng dụng, dùng được khi mất mạng).
 - `de/<ten-mon>/<ten-de>.html`: mỗi file một đề. `de/index.json` do `tools/publish.py` sinh ra, không sửa tay.
 - `tools/`: công cụ dựng và đăng đề.
@@ -30,14 +30,21 @@ Repo `DB146/DB146.github.io` (public, trang https://db146.github.io/) gồm:
    python -I <repo>/tools/build_set.py de.json --outdir <thư mục đầu ra> --expect <số câu trong nguồn>
    ```
 5. **Đối chiếu** bảng `số câu:đáp án` script in ra với nguồn: ít nhất vài câu đầu, vài câu cuối và mọi câu mơ hồ. Đây là bước quan trọng nhất: đáp án sai sẽ dạy sai người học mà họ không biết.
-6. **Tạo pull request** (mục dưới), không cần hỏi lại.
+6. **Đưa lên pull request** (mục dưới), không cần hỏi lại.
 7. **Báo cáo** và gửi file đề: số câu, môn, link pull request, đề bị ghi đè, câu đã bỏ hoặc chưa chắc.
 
 ## Pull request
 
 Mọi thay đổi trong repo (đề, engine, công cụ, skill) đi qua pull request vào `main`. **Không push thẳng lên `main`, không force push, không tự merge**: người dùng merge thì trang mới cập nhật. Nếu họ bảo đừng tạo pull request thì chỉ gửi file.
 
-1. Tạo nhánh từ `main` mới nhất:
+**Đang có pull request mở thì commit vào pull request mới nhất, không tạo pull request mới.** Trình sửa đề trên web (`edit.js`) cũng làm vậy.
+
+1. Tìm pull request mở mới nhất vào `main` có nhánh nằm trong repo này (bỏ qua PR từ fork):
+   ```bash
+   gh api 'repos/DB146/DB146.github.io/pulls?state=open&base=main&sort=created&direction=desc' \
+     --jq '[.[] | select(.head.repo.full_name == "DB146/DB146.github.io")][0] | .number, .head.ref'
+   ```
+   Có thì `<tên-nhánh>` là nhánh của nó: `git -C <repo> fetch --depth=50 origin <tên-nhánh>` rồi `git -C <repo> switch -c <tên-nhánh> FETCH_HEAD`. Không có thì tạo nhánh từ `main` mới nhất:
    ```bash
    git -C <repo> fetch --depth=50 origin main
    git -C <repo> switch -c <tên-nhánh> origin/main
@@ -48,7 +55,7 @@ Mọi thay đổi trong repo (đề, engine, công cụ, skill) đi qua pull req
    ```
    Dùng lại đúng tên môn trong `subjects` của `de/index.json`; không rõ môn thì hỏi. Mỗi lần chạy một môn.
 3. Commit đúng các file đã đổi (đề: `git add --all de`), rồi `git -C <repo> -c push.negotiate=true push -u origin <tên-nhánh>`.
-4. Mở pull request vào `main` (`gh pr create`; nếu bị chặn GraphQL: `gh api repos/DB146/DB146.github.io/pulls -f title=... -f head=<tên-nhánh> -f base=main -f body=...`). Không mở được thì gửi link `https://github.com/DB146/DB146.github.io/compare/main...<tên-nhánh>`; push cũng lỗi thì gửi file và nói rõ.
+4. Đã commit vào pull request có sẵn thì xong, báo link của nó. Chưa có thì mở pull request vào `main` (`gh pr create`; nếu bị chặn GraphQL: `gh api repos/DB146/DB146.github.io/pulls -f title=... -f head=<tên-nhánh> -f base=main -f body=...`). Không mở được thì gửi link `https://github.com/DB146/DB146.github.io/compare/main...<tên-nhánh>`; push cũng lỗi thì gửi file và nói rõ.
 5. Xung đột ở `de/index.json`: merge `origin/main` vào nhánh, chạy lại `publish.py` không kèm file (thêm `--subject` nếu tên môn mới bị mất), commit.
 
 **Xóa đề:** xóa file trong `de/`, chạy `publish.py` không kèm file.

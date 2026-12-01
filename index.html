@@ -14,7 +14,7 @@ header{position:sticky;top:0;background:Canvas;padding:.5em 0;border-bottom:1px 
 section{padding:1em 0;border-bottom:1px solid #8884}
 label{display:block}
 .q{font-weight:bold;white-space:pre-line}
-.set{display:flex;gap:.5em;align-items:start;margin:.2em 0}.set label{flex:1}
+.set{margin:.2em 0}
 .tf label{display:inline;margin-right:1em}
 .ok{color:green}.no{color:crimson}
 nav{display:flex;gap:.5em;align-items:center;margin:.5em 0}
@@ -23,7 +23,7 @@ h2{font-size:1.1em;margin:1em 0 .2em}
 .toc button{width:2.8em;margin:2px;padding:.2em 0}
 .edit textarea{display:block;width:100%;box-sizing:border-box;font:inherit}
 .row{display:flex;gap:.5em;align-items:center;margin:.4em 0}.row textarea{flex:1;min-width:0}
-.bar{display:flex;gap:.5em;align-items:center;margin:.5em 0}.bar span{flex:1;text-align:center}.bar input{width:4em}
+.bar{display:flex;gap:.5em;align-items:center;margin:.5em 0}.bar span{flex:1;text-align:center}.bar input{width:4em}.bar select{flex:1;min-width:0;font:inherit}
 #token{width:100%;box-sizing:border-box}
 .toc .a{background:#8885}.toc .ok{background:#2a24;color:inherit}.toc .no{background:#d224;color:inherit}.toc .cur{outline:2px solid}
 </style>
@@ -131,9 +131,9 @@ ${sets.length || loading ? '' : '<p>Chưa có đề nào. Chọn file đề (.ht
 ${sets.map((s, i) => {
   const group = s.subject || 'Đề tự nạp';
   const head = i && (sets[i - 1].subject || 'Đề tự nạp') == group ? '' : `<h2>${esc(group)}</h2>`;
-  return `${head}<div class="set"><label><input type="checkbox" data-set="${i}" ${pick.has(s.title) ? 'checked' : ''}> ${esc(s.title)} (${s.questions.length} câu)${s.base ? ' <small>· đã sửa trên máy này</small>' : ''}</label> <button data-edit="${i}" aria-label="Sửa đề ${esc(s.title)}">Sửa</button></div>`;
+  return `${head}<div class="set"><label><input type="checkbox" data-set="${i}" ${pick.has(s.title) ? 'checked' : ''}> ${esc(s.title)} (${s.questions.length} câu)${s.base ? ' <small>· đã sửa trên máy này</small>' : ''}</label></div>`;
 }).join('')}
-<p><button data-act="all">Chọn tất cả</button> <button data-act="del">Xóa</button></p>
+<p><button data-act="all">Chọn tất cả</button> <button data-act="edit">Sửa</button> <button data-act="del">Xóa</button></p>
 <p><label><input type="radio" name="mode" value="instant" ${mode == 'instant' ? 'checked' : ''}> Hiện đáp án ngay</label>
 <label><input type="radio" name="mode" value="submit" ${mode == 'submit' ? 'checked' : ''}> Nộp bài mới hiện đáp án</label></p>
 <p><button data-act="start">Bắt đầu</button></p>
@@ -216,6 +216,11 @@ app.addEventListener('click', e => {
   const b = e.target.closest('[data-act]'); if (!b) return;
   const a = b.dataset.act;
   if (a == 'all') { sets.forEach(s => pick.add(s.title)); home(); }
+  else if (a == 'edit') {
+    const titles = sets.filter(s => pick.has(s.title)).map(s => s.title);
+    if (!titles.length) return alert('Chọn ít nhất một đề để sửa.');
+    openEditor(titles);
+  }
   else if (a == 'del') {
     const n = sets.filter(s => pick.has(s.title)).length;
     if (!n) return alert('Chọn ít nhất một đề để xóa.');
