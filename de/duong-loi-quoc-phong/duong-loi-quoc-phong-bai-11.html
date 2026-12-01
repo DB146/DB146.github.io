@@ -1,0 +1,119 @@
+<!doctype html>
+<html lang="vi">
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width,initial-scale=1">
+<title>Đường lối quốc phòng - Bài 11</title>
+<style>
+:root{color-scheme:light dark}
+body{font:16px/1.6 system-ui,sans-serif;max-width:44em;margin:2em auto;padding:0 1em}
+li{margin:1em 0;white-space:pre-line}
+.ok{font-weight:bold}
+</style>
+<h1>Đường lối quốc phòng - Bài 11</h1>
+<ol id="list"></ol>
+<script type="application/json" id="quiz">{
+ "format": "quiz-v1",
+ "title": "Đường lối quốc phòng - Bài 11",
+ "questions": [
+  {
+   "q": "Nguyên tắc bảo vệ an ninh quốc gia là?",
+   "options": [
+    "Chủ động phòng ngừa, đấu tranh làm thất bại mọi âm mưu hoạt động xâm phạm ANQG",
+    "Chủ động đấu tranh làm thất bại mọi âm mưu hoạt động xâm phạm ANQG",
+    "Chủ động đấu tranh với các đối tượng xâm phạm ANQG"
+   ],
+   "answer": "A"
+  },
+  {
+   "q": "Nhiệm vụ bảo vệ ANQG",
+   "options": [
+    "Bảo vệ tuyệt đối an toàn cho các mục tiêu quan trọng về ANQG",
+    "Bảo vệ ANQG trên tất cả các lĩnh vực trong đời sống xã hội",
+    "Bảo vệ các bí mật của Nhà nước, các mục tiêu quan trọng về ANQG"
+   ],
+   "answer": "B"
+  },
+  {
+   "q": "Một trong các nội dung của bảo vệ ANQG là",
+   "options": [
+    "Đảm bảo thông tin an toàn, hiệu quả",
+    "Đấu tranh với các đối tượng tội phạm công nghệ cao",
+    "Bảo vệ an ninh thông tin"
+   ],
+   "answer": "C"
+  },
+  {
+   "q": "Một trong các nội dung của giữ gìn trật tự ATXH là",
+   "options": [
+    "Giữ gìn trật tự nơi công cộng",
+    "Đấu tranh với các loại tội phạm nguy hiểm cho xã hội",
+    "Đảm bảo trật tự đô thị"
+   ],
+   "answer": "A"
+  },
+  {
+   "q": "Khó khăn trong bảo vệ ANQG và giữ gìn trật tự ATXH là",
+   "options": [
+    "Sự gia tăng hoạt động của các tổ chức khủng bố quốc tế",
+    "Các hành động xâm phạm độc lập chủ quyền, toàn vẹn lãnh thổ vẫn tiếp diễn",
+    "Những khó khăn trong phát triển kinh tế xã hội trong giai đoạn hiện nay"
+   ],
+   "answer": "B"
+  },
+  {
+   "q": "Đối tượng xâm phạm ANQG bao gồm",
+   "options": [
+    "Gián điệp, phản động",
+    "Các tổ chức phản động trong và ngoài nước",
+    "Các thế lực thù địch trên thế giới"
+   ],
+   "answer": "A"
+  },
+  {
+   "q": "Nội dung quan điểm trong bảo vệ ANQG và giữ gìn trật tự ATXH là",
+   "options": [
+    "Ưu tiên phát triển kinh tế XH xây dựng tiềm lực quốc gia trên mọi mặt",
+    "Ưu tiên thực hiện các biện pháp tăng cường tiềm lực quân sự quốc gia",
+    "Kết hợp chặt chẽ nhiệm vụ xây dựng và bảo vệ Tổ quốc"
+   ],
+   "answer": "C"
+  },
+  {
+   "q": "Một trong những nhiệm vụ bảo vệ an ninh quốc gia và giữ gìn ATXH:",
+   "options": [
+    "Bảo vệ bí mật Nhà nước và các mục tiêu quan trọng về an ninh quốc gia",
+    "Bảo vệ bí mật các tổ chức chính trị -xã hội và các công trình QP-AN",
+    "Bảo vệ bí mật các cấp chính quyền, sự nghiệp CNH-HĐH đất nước"
+   ],
+   "answer": "A"
+  },
+  {
+   "q": "Nội dung bảo vệ an ninh quốc gia bao gồm:",
+   "options": [
+    "Chính trị, nội bộ, an ninh kinh tế, Đảng, Nhà nước, nhân dân",
+    "Kinh tế, văn hóa, tư tưởng, dân tộc, và sự nghiệp CNH-HĐH đất nước",
+    "chính trị xã hội, kinh tế, văn hóa tư tưởng, dân tộc, tôn giáo, biên giới, thông tin"
+   ],
+   "answer": "C"
+  },
+  {
+   "q": "Một trong những quan điểm của Đảng về bảo vệ ANQG và TT ATXH",
+   "options": [
+    "Đảng lãnh đạo trực tiếp, tuyệt đối về mọi mặt bảo vệ an ninh quốc gia",
+    "Kết hợp chặt chẽ nhiệm vụ xây dựng và nhiệm vụ bảo vệ Tổ quốc",
+    "Phát huy quyền làm chủ của nhân dân trên lĩnh vực bảo vệ ANQG, trật tự xã hội"
+   ],
+   "answer": "C"
+  }
+ ]
+}</script>
+<script>
+const d = JSON.parse(document.getElementById('quiz').textContent);
+const e = s => String(s).replace(/[&<>]/g, c => ({'&':'&amp;','<':'&lt;','>':'&gt;'}[c]));
+document.getElementById('list').innerHTML = d.questions.map(q => {
+  const body = Array.isArray(q.items)
+    ? q.items.map((it, k) => `<div>${it.text ? String.fromCharCode(97 + k) + ') ' + e(it.text) + ' ' : ''}<b>${it.answer ? 'Đúng' : 'Sai'}</b></div>`).join('')
+    : q.options.map((o, j) => `<div${q.answer.includes(String.fromCharCode(65 + j)) ? ' class="ok"' : ''}>${String.fromCharCode(65 + j)}. ${e(o)}</div>`).join('');
+  return `<li>${e(q.q)}${body}${q.explain ? `<div><i>${e(q.explain)}</i></div>` : ''}</li>`;
+}).join('');
+</script>
