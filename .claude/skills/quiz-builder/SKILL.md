@@ -1,6 +1,6 @@
 ---
 name: "quiz-builder"
-description: "Biến file đáp án / đề thi (PDF, docx, xlsx, txt, ảnh, nội dung dán) thành file HTML bộ đề và tự push lên kho DB146.github.io. Dùng khi muốn tạo đề, quiz, bài luyện tập, hoặc hỏi về engine."
+description: "Biến file đáp án / đề thi (PDF, docx, xlsx, txt, ảnh, nội dung dán) thành file HTML bộ đề và tạo pull request lên kho DB146.github.io. Dùng khi muốn tạo đề, quiz, bài luyện tập, hoặc hỏi về engine."
 ---
 
 # Quiz Builder
@@ -35,26 +35,38 @@ Lý do tách như vậy: file đề chỉ là dữ liệu, engine chứa toàn b
    ```
    Script kiểm tra lỗi (thiếu đáp án, đáp án ngoài phạm vi lựa chọn...) và in bảng `số câu:đáp án`.
 4. **Đối chiếu** bảng đáp án script in ra với nguồn, ít nhất vài câu đầu, vài câu cuối và mọi câu bạn thấy mơ hồ. Đây là bước quan trọng nhất: một đáp án sai trong đề sẽ dạy sai người học mà họ không biết.
-5. **Push lên repo** ngay sau khi đối chiếu xong, không cần hỏi lại (xem mục dưới).
-6. **Giao file.** Gửi file đề cho người dùng. Nói ngắn gọn: số câu, môn, đã push hay chưa, đề nào bị ghi đè, và có câu nào bạn không chắc.
+5. **Tạo pull request** ngay sau khi đối chiếu xong, không cần hỏi lại (xem mục dưới).
+6. **Giao file.** Gửi file đề cho người dùng. Nói ngắn gọn: số câu, môn, link pull request (hoặc vì sao chưa tạo được), đề nào bị ghi đè, và có câu nào bạn không chắc.
 
-## Push đề lên repo
+## Đưa thay đổi lên repo bằng pull request
 
-Người dùng đã yêu cầu: build đề xong thì tự push thẳng lên nhánh `main` của `DB146/DB146.github.io` (trang public, đề lên mạng ngay). Nếu họ bảo đừng push thì không push.
+Mọi thay đổi trên `DB146/DB146.github.io` (đề, engine, công cụ, skill) đi qua **pull request** vào `main`. **Không push thẳng lên `main`** và không tự merge: người dùng xem rồi merge, sau đó trang public mới cập nhật. Nếu họ bảo đừng tạo pull request thì chỉ gửi file.
 
-1. Cần bản clone nhánh `main` có quyền push. Nếu chưa có, lấy repo `DB146/DB146.github.io` bằng công cụ GitHub của bạn (ví dụ connector với `add_repo`, `access: push`).
-2. Chạy:
+1. Cần bản clone có quyền push. Nếu chưa có, lấy repo bằng công cụ GitHub của bạn (ví dụ connector với `add_repo`, `access: push`).
+2. Tạo nhánh mới từ `main` mới nhất:
    ```bash
-   python <repo>/tools/publish.py --subject "Tên môn" de1.html de2.html --push
+   git -C <repo> fetch --depth=50 origin main
+   git -C <repo> switch -c <tên-nhánh> origin/main
    ```
-   `--subject` là tên môn tiếng Việt đầy đủ; dùng lại đúng tên đã có trong `subjects` của `de/index.json` nếu cùng môn. Không rõ môn thì hỏi. Script commit riêng `de/` và push. Một lần chạy chỉ nhận một `--subject`, nên đề thuộc nhiều môn thì chạy riêng từng môn.
-3. Đề trùng `title` với đề trong kho sẽ bị ghi đè, kể cả khác môn. Trước khi chạy, xem `de/index.json`: nếu trùng tên mà là đề khác (môn khác), đổi `title` thay vì ghi đè.
-4. Chỉ báo "đã push" khi script in `Đã push.` (hoặc `Không có gì thay đổi`). Push bị từ chối thì không force push; báo lỗi và gửi file cho người dùng.
-5. Không có `tools/publish.py` trên `main`, hoặc không truy cập được repo: gửi file và nói rõ chưa push.
+3. Thêm đề, **không dùng `--push`** (cờ đó commit và push thẳng nhánh đang đứng):
+   ```bash
+   python <repo>/tools/publish.py --subject "Tên môn" de1.html de2.html
+   ```
+   `--subject` là tên môn tiếng Việt đầy đủ; dùng lại đúng tên đã có trong `subjects` của `de/index.json` nếu cùng môn. Không rõ môn thì hỏi. Một lần chạy chỉ nhận một `--subject`, nên đề thuộc nhiều môn thì chạy riêng từng môn.
+4. Commit, push nhánh, mở pull request:
+   ```bash
+   git -C <repo> add --all de
+   git -C <repo> commit -m "Cập nhật đề: <tên đề>"
+   git -C <repo> -c push.negotiate=true push -u origin <tên-nhánh>
+   ```
+   Mở pull request vào `main` bằng công cụ GitHub có sẵn (ví dụ `gh pr create --base main --head <tên-nhánh>`). Mô tả ghi số câu, môn, đề bị ghi đè và câu chưa chắc.
+5. Đề trùng `title` với đề trong kho sẽ bị ghi đè, kể cả khác môn. Trước khi chạy, xem `de/index.json` (và các pull request đang mở): nếu trùng tên mà là đề khác, đổi `title`.
+6. Chỉ báo "đã tạo pull request" khi có link. Không tạo được thì gửi link `https://github.com/DB146/DB146.github.io/compare/main...<tên-nhánh>` để người dùng tự mở; push nhánh cũng lỗi thì gửi file và nói rõ. Không force push.
+7. Pull request xung đột ở `de/index.json` (do đề khác vừa merge): merge `origin/main` vào nhánh, chạy lại `publish.py` không kèm file để dựng lại danh sách, rồi commit. Không sửa tay. Nếu tên môn mới bị mất, thêm `--subject "Tên môn"`.
 
-Xóa đề: xóa file trong `de/`, rồi chạy `python <repo>/tools/publish.py --push`.
+Xóa đề: trên nhánh mới, xóa file trong `de/`, chạy `python <repo>/tools/publish.py`, rồi làm tiếp bước 4.
 
-Đổi tên đề hoặc chuyển môn: `publish.py` giữ nguyên chỗ file cũ khi trùng `title`, nên chạy lại với `--subject` khác không chuyển được môn. Làm như sau: lấy JSON bằng `set_to_json.py`, sửa `title` nếu cần, dựng lại ra thư mục tạm, xóa file cũ trong `de/`, rồi `publish.py --subject "Tên môn" file-mới.html --push`.
+Đổi tên đề hoặc chuyển môn: `publish.py` giữ nguyên chỗ file cũ khi trùng `title`, nên chạy lại với `--subject` khác không chuyển được môn. Làm như sau: lấy JSON bằng `set_to_json.py`, sửa `title` nếu cần, dựng lại ra thư mục tạm, xóa file cũ trong `de/`, rồi `publish.py --subject "Tên môn" file-mới.html` và mở pull request như trên.
 
 Quy ước tên đề theo môn đang có trong kho: "Tên môn - Đề N" (ví dụ "Đường lối quốc phòng - Đề 1"), đánh số liên tục; xem `de/index.json` để lấy số kế tiếp. `from_red_pdf.py` đặt tên theo tiêu đề trong PDF, nên kiểm tra và sửa `title` trong JSON cho khớp quy ước.
 
@@ -119,7 +131,7 @@ Khi người dùng muốn đổi giao diện hay hành vi, sửa trực tiếp `
 1. Đối chiếu bản đáp án đúng với đề **theo nội dung đáp án, không theo chữ cái** (engine trộn, nguồn có thể đổi thứ tự).
 2. Câu trùng lặp giữa nhiều đề (đề cuối kì lặp lại câu chương) phải sửa đồng bộ: tìm theo nội dung câu hỏi + lựa chọn trong mọi đề.
 3. Lấy JSON từ file đề trong `de/` của repo bằng `set_to_json.py` rồi dựng bằng `<repo>/tools/build_set.py`, kiểm tra giá trị cũ trước khi đổi (assert), sửa đúng câu cần sửa, dựng lại bằng `<repo>/tools/build_set.py` cùng tên file, rồi so sánh JSON cũ/mới để chắc chỉ có thay đổi dự kiến.
-4. Push bằng `tools/publish.py ... --push`, báo người dùng từng câu đã đổi (cũ → mới) và câu nào nguồn tự mâu thuẫn.
+4. Đưa lên bằng pull request như trên, báo người dùng từng câu đã đổi (cũ → mới) và câu nào nguồn tự mâu thuẫn.
 
 ## Tệp liên quan
 
@@ -130,4 +142,4 @@ Khi người dùng muốn đổi giao diện hay hành vi, sửa trực tiếp `
 - `<skill>/assets/example.json`: ví dụ đầu vào đủ hai loại câu hỏi
 - `<repo>/tools/from_red_pdf.py`: PDF đáp án chữ đỏ → JSON
 - `<repo>/tools/build_set.py` (template `tools/set_template.html`): JSON → file đề
-- `<repo>/tools/publish.py`: đưa file đề vào `de/`, dựng `de/index.json`, push
+- `<repo>/tools/publish.py`: đưa file đề vào `de/`, dựng `de/index.json` (không dùng `--push`)
