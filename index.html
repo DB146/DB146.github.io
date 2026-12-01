@@ -140,7 +140,7 @@ ${sets.map((s, i) => {
   const head = i && groupOf(sets[i - 1]) == group ? '' : `<h2><label><input type="checkbox" data-group="${esc(group)}"> ${esc(group)}</label></h2>`;
   return `${head}<div class="set"><label><input type="checkbox" data-set="${i}" ${pick.has(s.title) ? 'checked' : ''}> ${esc(s.title)} (${s.questions.length} câu)${s.base ? ' <small>· đã sửa trên máy này</small>' : ''}</label></div>`;
 }).join('')}
-<p><button data-act="edit">Sửa</button> <button data-act="del">Xóa</button></p>
+<p><button data-act="all">Chọn tất cả</button> <button data-act="edit">Sửa</button> <button data-act="del">Xóa</button></p>
 <p><label><input type="radio" name="mode" value="instant" ${mode == 'instant' ? 'checked' : ''}> Hiện đáp án ngay</label>
 <label><input type="radio" name="mode" value="submit" ${mode == 'submit' ? 'checked' : ''}> Nộp bài mới hiện đáp án</label></p>
 <p><button data-act="start">Bắt đầu</button></p>
@@ -223,7 +223,8 @@ const shuffle = a => { for (let i = a.length - 1; i > 0; i--) { const j = Math.f
 app.addEventListener('click', e => {
   const b = e.target.closest('[data-act]'); if (!b) return;
   const a = b.dataset.act;
-  if (a == 'edit') {
+  if (a == 'all') { sets.forEach(s => pick.add(s.title)); home(); }
+  else if (a == 'edit') {
     const titles = sets.filter(s => pick.has(s.title)).map(s => s.title);
     if (!titles.length) return alert('Chọn ít nhất một đề để sửa.');
     openEditor(titles);
