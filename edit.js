@@ -45,7 +45,7 @@ ${rows}
 ${ed.docs.some(x => setOf(x).file) ? `<details><summary>Tạo pull request</summary>
 <p><input type="password" id="token" autocomplete="off" placeholder="github_pat_…" value="${esc(read(() => JSON.stringify(localStorage.getItem(TOKEN_KEY) || ''), ''))}"></p>
 <p><label><input type="checkbox" id="remember" ${read(() => JSON.stringify(!!localStorage.getItem(TOKEN_KEY)), false) ? 'checked' : ''}> Ghi nhớ</label></p>
-<p><button data-ed="pr">Gửi lên GitHub</button></p><p id="prstat" role="status"></p></details>` : ''}`;
+<p><button data-ed="pr">Gửi</button></p><p id="prstat" role="status"></p></details>` : ''}`;
 }
 
 // bỏ khoảng trắng thừa, trả về lỗi đầu tiên (cùng quy tắc với tools/build_set.py)
