@@ -3,6 +3,10 @@
 <meta charset="utf-8">
 <meta name="viewport" content="width=device-width,initial-scale=1">
 <title>Luyện đề</title>
+<link rel="manifest" href="manifest.webmanifest">
+<link rel="apple-touch-icon" href="icons/icon-192.png">
+<meta name="theme-color" content="#ffffff" media="(prefers-color-scheme: light)">
+<meta name="theme-color" content="#121212" media="(prefers-color-scheme: dark)">
 <style>
 :root{color-scheme:light dark}
 body{font:16px/1.6 system-ui,sans-serif;max-width:44em;margin:2em auto;padding:0 1em}
@@ -69,6 +73,20 @@ async function load() {
   if (!qs.length) home(); // đang làm bài thì không đổi màn hình
 }
 
+// ---- PWA: cài như ứng dụng, dùng được khi mất mạng (sw.js) ----
+let offlineReady = false, installEvent = null;
+const standalone = matchMedia('(display-mode: standalone)').matches || navigator.standalone;
+const ios = /iphone|ipad|ipod/i.test(navigator.userAgent);
+const redraw = () => { if (!qs.length) home() }; // đang làm bài thì không đổi màn hình
+if ('serviceWorker' in navigator && location.protocol != 'file:') {
+  navigator.serviceWorker.register('sw.js').catch(() => {});
+  navigator.serviceWorker.ready.then(() => { offlineReady = true; redraw() });
+}
+addEventListener('beforeinstallprompt', e => { e.preventDefault(); installEvent = e; redraw() });
+addEventListener('appinstalled', () => { installEvent = null; redraw() });
+const pwaHTML = () => `${installEvent ? '<p><button data-act="install">Cài ứng dụng</button></p>' : ''}
+${offlineReady ? `<p><small>Đã lưu đề để dùng khi không có mạng.${ios && !standalone ? ' Cài trên iPhone/iPad: Chia sẻ → Thêm vào MH chính.' : ''}</small></p>` : ''}`;
+
 // ---- câu hỏi: hai loại ----
 // 'options' + answer "B": chọn 1 đáp án; answer "AC": phải chọn đủ mọi đáp án đúng.  'items' [{text, answer: true|false}]: đề bài + các ý đúng/sai.
 const isTF = x => Array.isArray(x.q.items);
@@ -107,7 +125,8 @@ ${sets.map((s, i) => {
 <p><button data-act="all">Chọn tất cả</button> <button data-act="del">Xóa</button></p>
 <p><label><input type="radio" name="mode" value="instant" ${mode == 'instant' ? 'checked' : ''}> Hiện đáp án ngay</label>
 <label><input type="radio" name="mode" value="submit" ${mode == 'submit' ? 'checked' : ''}> Nộp bài mới hiện đáp án</label></p>
-<p><button data-act="start">Bắt đầu</button></p>`;
+<p><button data-act="start">Bắt đầu</button></p>
+${pwaHTML()}`;
 }
 
 async function addFiles(files) {
@@ -196,6 +215,7 @@ app.addEventListener('click', e => {
     qs = shuffle(chosen.flatMap(s => s.questions.map(q => ({q, set: s.title, ...fresh2(q)}))));
     submitted = false; cur = 0; tocOpen = false; go(0);
   }
+  else if (a == 'install') { installEvent.prompt(); installEvent = null; home(); }
   else if (a == 'home') { clearTimeout(timer); home(); }
   else if (a == 'prev') go(cur - 1);
   else if (a == 'next') go(cur + 1);
