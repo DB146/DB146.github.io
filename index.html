@@ -122,6 +122,13 @@ const right = x => isTF(x) ? x.q.items.every((it, k) => x.sel[k] === it.answer)
   : isMulti(x) ? x.sel.length == keys(x).length && keys(x).every(j => x.sel.includes(j)) : x.sel === keys(x)[0];
 
 // ---- màn hình chọn đề ----
+const groupOf = s => s.subject || 'Đề tự nạp';
+// ô của môn: tích khi mọi đề đã chọn, gạch ngang khi mới chọn một phần
+const syncGroups = () => app.querySelectorAll('[data-group]').forEach(box => {
+  const all = sets.filter(s => groupOf(s) == box.dataset.group), n = all.filter(s => pick.has(s.title)).length;
+  box.checked = n == all.length;
+  box.indeterminate = n > 0 && n < all.length;
+});
 function home() {
   qs = [];
   app.innerHTML = `<h1>Bộ đề</h1>
@@ -129,15 +136,16 @@ function home() {
 ${loading ? '<p>Đang tải đề…</p>' : loadError ? `<p class="no">${loadError}</p>` : ''}
 ${sets.length || loading ? '' : '<p>Chưa có đề nào. Chọn file đề (.html) ở trên để thêm.</p>'}
 ${sets.map((s, i) => {
-  const group = s.subject || 'Đề tự nạp';
-  const head = i && (sets[i - 1].subject || 'Đề tự nạp') == group ? '' : `<h2>${esc(group)}</h2>`;
+  const group = groupOf(s);
+  const head = i && groupOf(sets[i - 1]) == group ? '' : `<h2><label><input type="checkbox" data-group="${esc(group)}"> ${esc(group)}</label></h2>`;
   return `${head}<div class="set"><label><input type="checkbox" data-set="${i}" ${pick.has(s.title) ? 'checked' : ''}> ${esc(s.title)} (${s.questions.length} câu)${s.base ? ' <small>· đã sửa trên máy này</small>' : ''}</label></div>`;
 }).join('')}
-<p><button data-act="all">Chọn tất cả</button> <button data-act="edit">Sửa</button> <button data-act="del">Xóa</button></p>
+<p><button data-act="edit">Sửa</button> <button data-act="del">Xóa</button></p>
 <p><label><input type="radio" name="mode" value="instant" ${mode == 'instant' ? 'checked' : ''}> Hiện đáp án ngay</label>
 <label><input type="radio" name="mode" value="submit" ${mode == 'submit' ? 'checked' : ''}> Nộp bài mới hiện đáp án</label></p>
 <p><button data-act="start">Bắt đầu</button></p>
 ${pwaHTML()}`;
+  syncGroups();
 }
 
 async function addFiles(files) {
@@ -215,8 +223,7 @@ const shuffle = a => { for (let i = a.length - 1; i > 0; i--) { const j = Math.f
 app.addEventListener('click', e => {
   const b = e.target.closest('[data-act]'); if (!b) return;
   const a = b.dataset.act;
-  if (a == 'all') { sets.forEach(s => pick.add(s.title)); home(); }
-  else if (a == 'edit') {
+  if (a == 'edit') {
     const titles = sets.filter(s => pick.has(s.title)).map(s => s.title);
     if (!titles.length) return alert('Chọn ít nhất một đề để sửa.');
     openEditor(titles);
@@ -254,7 +261,15 @@ app.addEventListener('change', e => {
   if (ed) return; // edit.js xử lý
   const t = e.target;
   if (t.id == 'file') return addFiles(t.files);
-  if (t.dataset.set !== undefined) { const s = sets[+t.dataset.set].title; t.checked ? pick.add(s) : pick.delete(s); return; }
+  if (t.dataset.set !== undefined) { const s = sets[+t.dataset.set].title; t.checked ? pick.add(s) : pick.delete(s); return syncGroups(); }
+  if (t.dataset.group !== undefined) {
+    sets.forEach((s, i) => {
+      if (groupOf(s) != t.dataset.group) return;
+      t.checked ? pick.add(s.title) : pick.delete(s.title);
+      app.querySelector(`[data-set="${i}"]`).checked = t.checked;
+    });
+    return;
+  }
   if (t.name == 'mode') { mode = t.value; return; }
   const sec = t.closest('section'); if (!sec) return;
   const i = +sec.dataset.i, x = qs[i];
