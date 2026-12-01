@@ -8,6 +8,7 @@ description: "Biến file đáp án / đề thi (PDF, docx, xlsx, txt, ảnh, n�
 Repo `DB146/DB146.github.io` (public, trang https://db146.github.io/) gồm:
 
 - `index.html`: engine làm bài, tự tải đề từ `de/`.
+- `sw.js`, `manifest.webmanifest`, `icons/`: phần PWA (cài như ứng dụng, dùng được khi mất mạng).
 - `de/<ten-mon>/<ten-de>.html`: mỗi file một đề. `de/index.json` do `tools/publish.py` sinh ra, không sửa tay.
 - `tools/`: công cụ dựng và đăng đề.
 - `.claude/skills/quiz-builder/`: skill này. Khi sửa skill hoặc đổi hành vi engine, sửa cả bản ở đây.
@@ -92,3 +93,4 @@ Chỉ có **hai loại câu**: chọn đáp án và đúng/sai. Dạng khác (t�
 
 - Mỗi lần hiện một câu. Câu hỏi và lựa chọn được trộn mỗi lần bắt đầu hoặc "Làm lại"; không thêm nút trộn.
 - Chế độ hiện đáp án ngay: đúng thì sau 0,75 giây tự sang câu sau, sai thì đứng yên.
+- Dùng được hoàn toàn khi mất mạng; có mạng thì lấy bản mới. `sw.js` tự lưu mọi đề trong `de/index.json`, nên thêm hay sửa đề không phải đụng vào nó. Nếu engine cần thêm file tĩnh mới, thêm file đó vào `SHELL` trong `sw.js`.
