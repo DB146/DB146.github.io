@@ -85,18 +85,14 @@ async function load() {
 }
 
 // ---- PWA: cài như ứng dụng, dùng được khi mất mạng (sw.js) ----
-let offlineReady = false, installEvent = null;
-const standalone = matchMedia('(display-mode: standalone)').matches || navigator.standalone;
-const ios = /iphone|ipad|ipod/i.test(navigator.userAgent);
+let installEvent = null;
 const redraw = () => { if (!qs.length && !ed) home() }; // đang làm bài hoặc đang sửa thì không đổi màn hình
 if ('serviceWorker' in navigator && location.protocol != 'file:') {
   navigator.serviceWorker.register('sw.js').catch(() => {});
-  navigator.serviceWorker.ready.then(() => { offlineReady = true; redraw() });
 }
 addEventListener('beforeinstallprompt', e => { e.preventDefault(); installEvent = e; redraw() });
 addEventListener('appinstalled', () => { installEvent = null; redraw() });
-const pwaHTML = () => `${installEvent ? '<p><button data-act="install">Cài ứng dụng</button></p>' : ''}
-${offlineReady ? `<p><small>Đã lưu đề để dùng khi không có mạng.${ios && !standalone ? ' Cài trên iPhone/iPad: Chia sẻ → Thêm vào MH chính.' : ''}</small></p>` : ''}`;
+const pwaHTML = () => installEvent ? '<p><button data-act="install">Cài ứng dụng</button></p>' : '';
 
 // ---- câu hỏi: hai loại ----
 // 'options' + answer "B": chọn 1 đáp án; answer "AC": phải chọn đủ mọi đáp án đúng.  'items' [{text, answer: true|false}]: đề bài + các ý đúng/sai.
@@ -192,11 +188,10 @@ function qHTML(x, i) {
 function quiz() {
   showSet = new Set(qs.map(x => x.set)).size > 1;
   const n = qs.length;
-  app.innerHTML = `<header><button data-act="home">← Đề</button> <button data-act="reset">Làm lại</button>${mode == 'submit' && !submitted ? ' <button data-act="submit">Nộp bài</button>' : ''} <span id="stat"></span>
+  app.innerHTML = `<header><button data-act="home">← Đề</button> <button data-act="reset">Làm lại</button> <button data-editq>Sửa</button>${mode == 'submit' && !submitted ? ' <button data-act="submit">Nộp bài</button>' : ''} <span id="stat"></span>
 <nav><button data-act="prev" ${cur ? '' : 'disabled'}>‹ Trước</button><span>Câu ${cur + 1}/${n}</span><button data-act="toc">Mục lục</button><button data-act="next" ${cur < n - 1 ? '' : 'disabled'}>Sau ›</button></nav>
 ${tocOpen ? `<div class="toc">${qs.map((x, i) => `<button data-act="go" data-i="${i}" class="${i == cur ? 'cur ' : ''}${shown(x) ? (right(x) ? 'ok' : 'no') : answered(x) ? 'a' : ''}">${i + 1}</button>`).join('')}</div>` : ''}</header>
-${qHTML(qs[cur], cur)}
-<p><button data-editq>Sửa câu này</button></p>`;
+${qHTML(qs[cur], cur)}`;
   stat();
 }
 
