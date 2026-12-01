@@ -167,6 +167,13 @@ ${qHTML(qs[cur], cur)}`;
 
 function go(i) { clearTimeout(timer); cur = Math.max(0, Math.min(qs.length - 1, i)); quiz(); scrollTo(0, 0); }
 
+// chế độ "ngay": đúng thì sau 0,75s sang câu sau, sai thì đứng yên để xem đáp án
+function advance(i, delay) {
+  clearTimeout(timer);
+  if (i >= qs.length - 1 || mode == 'instant' && !(answered(qs[i]) && right(qs[i]))) return;
+  timer = setTimeout(() => cur == i && go(i + 1), delay || 750);
+}
+
 function stat() {
   const n = qs.length, c = qs.filter(x => shown(x) && right(x)).length;
   $('#stat').textContent = submitted ? `Điểm: ${c}/${n} (${Math.round(100 * c / n)}%)`
@@ -201,8 +208,7 @@ app.addEventListener('click', e => {
   else if (a == 'reset') { qs.forEach(x => Object.assign(x, fresh2(x.q))); shuffle(qs); submitted = false; cur = 0; go(0); }
   else if (a == 'check') {
     qs[cur].done = true; quiz();
-    const i = cur;
-    if (i < qs.length - 1) timer = setTimeout(() => cur == i && go(i + 1), right(qs[i]) ? 1000 : 2500);
+    advance(cur);
   }
   else if (a == 'submit') {
     const u = qs.filter(x => !answered(x)).length;
@@ -226,9 +232,9 @@ app.addEventListener('change', e => {
   }
   else { if (mode == 'instant' && x.sel !== null) return; x.sel = +t.value; }
   quiz();
-  // instant: hiện đáp án rồi sau 1 giây tự sang câu sau; nộp-bài: trả lời xong (câu một lựa chọn) sang câu sau ngay
-  const one = !isTF(x) || x.q.items.length == 1;
-  if (i < qs.length - 1 && (mode == 'instant' ? answered(x) : one)) timer = setTimeout(() => cur == i && go(i + 1), mode == 'instant' ? 1000 : 200);
+  // instant: chỉ khi đúng mới tự sang câu; nộp-bài: trả lời xong (câu một lựa chọn) sang câu sau ngay
+  if (mode == 'instant') advance(i);
+  else if (!isTF(x) || x.q.items.length == 1) advance(i, 200);
 });
 
 document.addEventListener('keydown', e => {
