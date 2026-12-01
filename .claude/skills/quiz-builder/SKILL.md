@@ -59,7 +59,7 @@ Mọi thay đổi trên `DB146/DB146.github.io` (đề, engine, công cụ, skil
    git -C <repo> commit -m "Cập nhật đề: <tên đề>"
    git -C <repo> -c push.negotiate=true push -u origin <tên-nhánh>
    ```
-   Mở pull request vào `main` bằng công cụ GitHub có sẵn (ví dụ `gh pr create --base main --head <tên-nhánh>`). Mô tả ghi số câu, môn, đề bị ghi đè và câu chưa chắc.
+   Mở pull request vào `main` bằng công cụ GitHub có sẵn (ví dụ `gh pr create --base main --head <tên-nhánh>`; nếu môi trường chặn GraphQL, dùng `gh api repos/DB146/DB146.github.io/pulls -f title=... -f head=<tên-nhánh> -f base=main -f body=...`). Mô tả ghi số câu, môn, đề bị ghi đè và câu chưa chắc.
 5. Đề trùng `title` với đề trong kho sẽ bị ghi đè, kể cả khác môn. Trước khi chạy, xem `de/index.json` (và các pull request đang mở): nếu trùng tên mà là đề khác, đổi `title`.
 6. Chỉ báo "đã tạo pull request" khi có link. Không tạo được thì gửi link `https://github.com/DB146/DB146.github.io/compare/main...<tên-nhánh>` để người dùng tự mở; push nhánh cũng lỗi thì gửi file và nói rõ. Không force push.
 7. Pull request xung đột ở `de/index.json` (do đề khác vừa merge): merge `origin/main` vào nhánh, chạy lại `publish.py` không kèm file để dựng lại danh sách, rồi commit. Không sửa tay. Nếu tên môn mới bị mất, thêm `--subject "Tên môn"`.
