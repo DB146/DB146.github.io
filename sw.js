@@ -1,6 +1,6 @@
 // PWA: có mạng thì luôn lấy bản mới và lưu lại; mất mạng (hoặc mạng quá chậm) thì dùng bản đã lưu.
 const CACHE = 'quiz-v1';
-const SHELL = ['./', 'manifest.webmanifest', 'icons/icon-192.png', 'icons/icon-512.png', 'de/index.json'];
+const SHELL = ['./', 'manifest.webmanifest', 'icons/icon-192.png', 'icons/icon-512.png', 'de/index.json', 'edit.js', 'tools/set_template.html'];
 const WAIT = 2500; // ms chờ mạng trước khi dùng bản đã lưu
 
 // lần đầu: lưu sẵn giao diện và mọi đề trong de/index.json

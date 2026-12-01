@@ -8,6 +8,7 @@ description: "Biến file đáp án / đề thi (PDF, docx, xlsx, txt, ảnh, n�
 Repo `DB146/DB146.github.io` (public, trang https://db146.github.io/) gồm:
 
 - `index.html`: engine làm bài, tự tải đề từ `de/`.
+- `edit.js`: trình sửa đề trên web (lưu trong trình duyệt, tải file, hoặc tạo pull request bằng token của người dùng). File đề nó sinh ra phải giống `tools/build_set.py`; đổi định dạng thì sửa cả hai.
 - `sw.js`, `manifest.webmanifest`, `icons/`: phần PWA (cài như ứng dụng, dùng được khi mất mạng).
 - `de/<ten-mon>/<ten-de>.html`: mỗi file một đề. `de/index.json` do `tools/publish.py` sinh ra, không sửa tay.
 - `tools/`: công cụ dựng và đăng đề.
