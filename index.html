@@ -19,7 +19,6 @@ h2{font-size:1.1em;margin:1em 0 .2em}
 .toc .a{background:#8885}.toc .ok{background:#2a24;color:inherit}.toc .no{background:#d224;color:inherit}.toc .cur{outline:2px solid}
 </style>
 <div id="app"></div>
-<script type="application/json" id="bundle">[]</script>
 <script>
 const $ = s => document.querySelector(s), app = $('#app');
 const esc = s => String(s).replace(/[&<>"]/g, c => ({'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;'}[c]));
@@ -29,7 +28,6 @@ const L = j => String.fromCharCode(65 + j);
 
 // Đề lấy từ chính repo này (de/index.json). Mở file từ máy (file://) thì lấy qua trang đã đăng.
 const BASE = location.protocol == 'file:' ? 'https://db146.github.io/' : '';
-const bundled = read(() => $('#bundle').textContent, []); // đề nhúng sẵn bằng bundle.py, bình thường rỗng
 const stored = read(() => localStorage.getItem('quiz-sets') || '[]', []);
 const hidden = read(() => localStorage.getItem('quiz-hidden') || '[]', []);
 let sets = stored.slice(), remote = [], loading = true, loadError = '';
@@ -56,7 +54,6 @@ const merge = () => {
   sets = [...remote.filter(r => !hidden.includes(r.title) && !local.some(s => s.title == r.title)).map(s => ({...s, builtin: 1})), ...local];
 };
 async function load() {
-  remote = bundled.slice();
   merge(); home();
   try {
     const index = await (await get('de/index.json')).json();
@@ -64,9 +61,8 @@ async function load() {
       const d = parseSet(await (await get(e.file)).text());
       return {title: d.title, questions: d.questions, subject: index.subjects[e.subject] || e.subject};
     }));
-    const ok = got.filter(g => g.status == 'fulfilled').map(g => g.value);
-    remote = [...ok, ...bundled.filter(b => !ok.some(s => s.title == b.title))];
-    if (ok.length < got.length) loadError = `Không tải được ${got.length - ok.length} đề. Tải lại trang để thử lại.`;
+    remote = got.filter(g => g.status == 'fulfilled').map(g => g.value);
+    if (remote.length < got.length) loadError = `Không tải được ${got.length - remote.length} đề. Tải lại trang để thử lại.`;
   } catch (e) { loadError = 'Không tải được danh sách đề. Kiểm tra mạng rồi tải lại trang.' }
   loading = false;
   merge();

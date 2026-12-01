@@ -92,5 +92,3 @@ Chỉ có **hai loại câu**: chọn đáp án và đúng/sai. Dạng khác (t�
 
 - Mỗi lần hiện một câu. Câu hỏi và lựa chọn được trộn mỗi lần bắt đầu hoặc "Làm lại"; không thêm nút trộn.
 - Chế độ hiện đáp án ngay: đúng thì sau 0,75 giây tự sang câu sau, sai thì đứng yên.
-
-Cần bản chạy offline: `python <skill>/scripts/bundle.py engine-co-de.html de1.html de2.html`.
