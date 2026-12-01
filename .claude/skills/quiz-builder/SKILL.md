@@ -1,133 +1,94 @@
 ---
 name: "quiz-builder"
-description: "Biến file đáp án / đề thi (PDF, docx, xlsx, txt, ảnh, nội dung dán) thành file HTML bộ đề và tự push lên kho DB146.github.io. Dùng khi muốn tạo đề, quiz, bài luyện tập, hoặc hỏi về engine."
+description: "Biến file đáp án / đề thi (PDF, docx, xlsx, txt, ảnh, nội dung dán) thành file HTML bộ đề và tạo pull request lên kho DB146.github.io. Dùng khi muốn tạo đề, quiz, bài luyện tập, hoặc hỏi về engine."
 ---
 
 # Quiz Builder
 
-Skill này giữ cho mọi bộ đề có **cùng một định dạng** và dùng **cùng một engine**. Nhờ vậy, mỗi lần người dùng đưa một file đáp án mới, kết quả luôn giống hệt các lần trước, và engine mở được tất cả.
+Repo `DB146/DB146.github.io` (public, trang https://db146.github.io/) gồm:
 
-Skill nằm trong chính repo này, tại `.claude/skills/quiz-builder/`. Trong tài liệu, `<repo>` là thư mục gốc của bản clone và `<skill>` là `<repo>/.claude/skills/quiz-builder`.
+- `index.html`: engine làm bài, tự tải đề từ `de/`.
+- `de/<ten-mon>/<ten-de>.html`: mỗi file một đề. `de/index.json` do `tools/publish.py` sinh ra, không sửa tay.
+- `tools/`: công cụ dựng và đăng đề.
+- `.claude/skills/quiz-builder/`: skill này. Khi sửa skill hoặc đổi hành vi engine, sửa cả bản ở đây.
 
-Có hai thành phần:
-
-| Thành phần | Vai trò | Ai tạo |
-|---|---|---|
-| **File đề** (`<ten-de>.html`) | Chứa câu hỏi + đáp án của một bộ đề, tự mở được để xem đáp án | Claude, bằng `<repo>/tools/build_set.py` |
-| **Engine** (`index.html` trong repo `DB146/DB146.github.io`) | Giao diện làm bài: chọn đề, chọn chế độ, trộn, chấm; tự tải đề từ `de/` của cùng repo | Có sẵn trong repo |
-
-Đề không nhúng trong engine. Kho đề là `de/<ten-mon>/<ten-de>.html`, danh sách là `de/index.json` (do `tools/publish.py` sinh ra, không sửa tay). Trang chạy: https://db146.github.io/
-
-Lý do tách như vậy: file đề chỉ là dữ liệu, engine chứa toàn bộ logic. Sửa engine một lần thì mọi đề được hưởng; thêm đề không cần động vào engine.
+`<repo>` là thư mục gốc của bản clone, `<skill>` là `<repo>/.claude/skills/quiz-builder`. Clone repo trước khi làm; nếu chưa có quyền, lấy repo bằng công cụ GitHub của bạn (ví dụ connector với `add_repo`, `access: push`).
 
 ## Quy trình khi nhận file đáp án
 
-1. **Đọc nguồn.** Dùng công cụ phù hợp với định dạng (docx/pdf/xlsx có skill riêng; ảnh thì xem trực tiếp; text thì Read). Nếu nguồn có nhiều đề, tách thành nhiều file đề, mỗi đề một `title`.
-2. **Trích thành JSON** theo schema bên dưới, lưu ở thư mục tạm (không phải thư mục giao cho người dùng). Clone repo trước, vì công cụ mới nằm trong `<repo>/tools/`.
-   - **PDF có đáp án đúng in chữ đỏ** (đen là sai): `python -I <repo>/tools/from_red_pdf.py file.pdf --outdir <thư mục JSON> --prefix "Tên môn"`. Mỗi đề "Đề ..." ra một JSON; câu có nhiều lựa chọn đỏ thành `answer` nhiều chữ cái. Xem mọi dòng "BẤT THƯỜNG" và đối chiếu vài trang bằng ảnh.
-   - **PDF in từ Quizizz** (có bảng "Phím trả lời" ở cuối): chạy `python <skill>/scripts/from_quizizz_pdf.py file.pdf -o de.json [--title "Tên đề"]`. Script đọc theo tọa độ chữ (vì PDF xếp lựa chọn thành lưới 2 cột nên văn bản thô bị đảo thứ tự), lấy tiêu đề từ PDF (bỏ phần tên CLB; dùng `--title` khi người dùng muốn đặt tên khác, ví dụ "Đề cuối kì 01") và đối chiếu từng đáp án với bảng đáp án. Nó in "BẤT THƯỜNG" nếu số câu lệch hoặc đáp án không khớp; hãy xem từng điểm, đừng bỏ qua. Cần `pdftotext` và `pdfplumber`. Văn bản được chuẩn hóa về NFC vì có PDF trộn dấu dạng ghép và tách rời, làm hai chuỗi giống hệt khi nhìn vẫn so khớp sai.
-   - **PDF "phát biểu đánh số + Đúng./Sai. + giải thích"**, chia theo CHƯƠNG (bộ câu hỏi đúng/sai): chạy `python <skill>/scripts/from_statements_pdf.py file.pdf --outdir <thư mục JSON> --name N="Tên chương"...`. Hỗ trợ cả dạng "Câu N." và tên chương ngay sau "CHƯƠNG N". Phần "tình huống"/"tự luận" ở cuối PDF được bỏ qua có chủ đích (engine chỉ có 2 loại câu). Mỗi chương ra một JSON gồm các câu đúng/sai một ý, tên đề dạng "Đúng sai - Chương N: Tên chương" (tiền tố để không trùng tên đề trắc nghiệm cùng chương, vì engine coi cùng tên là cùng một đề và ghi đè). Tên chương trong PDF viết hoa toàn bộ nên hãy đặt lại bằng `--name` cho đúng chính tả (Nhà nước, Pháp luật...). Script in "LƯU Ý" khi số thứ tự nhảy/lặp trong nguồn; giữ nguyên thứ tự nguồn và báo lại người dùng.
-   - **PDF quét có lớp chữ OCR**: lỗi chính tả có thể là của tài liệu gốc chứ không phải của OCR. Trước khi "sửa", phóng to ảnh trang để kiểm tra (đừng tin ảnh độ phân giải thấp), và đừng sửa lỗi có trong ảnh gốc.
-   - **Tên đề** (`title`): lấy số chương và tên chương, bỏ phần đuôi như tên câu lạc bộ/nền tảng; giữ "(Phần N)" vì nó phân biệt các đề cùng chương.
-3. **Chạy script:**
+1. **Đọc nguồn** bằng công cụ hợp với định dạng. Nguồn có nhiều đề thì tách mỗi đề một file.
+2. **Trích thành JSON** (schema bên dưới), lưu ở thư mục tạm. Với PDF đúng dạng thì dùng script, và xem từng dòng "BẤT THƯỜNG" / "LƯU Ý" nó in ra:
+   - Đáp án đúng in **chữ đỏ**: `python -I <repo>/tools/from_red_pdf.py file.pdf --outdir <dir> --prefix "Tên môn"`. Đối chiếu thêm vài trang bằng ảnh.
+   - In từ **Quizizz** (có bảng "Phím trả lời"): `python <skill>/scripts/from_quizizz_pdf.py file.pdf -o de.json [--title "Tên đề"]`.
+   - **Phát biểu + Đúng./Sai.** chia theo chương: `python <skill>/scripts/from_statements_pdf.py file.pdf --outdir <dir> --name N="Tên chương"`. Đặt `--name` cho mọi chương để đúng chính tả (nguồn viết hoa toàn bộ).
+   - **PDF quét có lớp OCR**: trước khi sửa một lỗi chính tả, phóng to ảnh trang; lỗi có trong ảnh gốc thì giữ nguyên.
+3. **Đặt tên đề** (`title`): theo quy ước đang có trong `de/index.json`, ví dụ "Đường lối quốc phòng - Đề 3" hoặc "Chương 3: ... (Phần 1)". Bỏ tên câu lạc bộ/nền tảng, giữ "(Phần N)". Tên phải khác mọi đề trong kho và trong pull request đang mở, vì **đề trùng tên sẽ ghi đè đề cũ, kể cả khác môn**. Chỉ trùng khi cố ý cập nhật đề đó.
+4. **Dựng file đề:**
    ```bash
    python -I <repo>/tools/build_set.py de.json --outdir <thư mục đầu ra> --expect <số câu trong nguồn>
    ```
-   Script kiểm tra lỗi (thiếu đáp án, đáp án ngoài phạm vi lựa chọn...) và in bảng `số câu:đáp án`.
-4. **Đối chiếu** bảng đáp án script in ra với nguồn, ít nhất vài câu đầu, vài câu cuối và mọi câu bạn thấy mơ hồ. Đây là bước quan trọng nhất: một đáp án sai trong đề sẽ dạy sai người học mà họ không biết.
-5. **Push lên repo** ngay sau khi đối chiếu xong, không cần hỏi lại (xem mục dưới).
-6. **Giao file.** Gửi file đề cho người dùng. Nói ngắn gọn: số câu, môn, đã push hay chưa, đề nào bị ghi đè, và có câu nào bạn không chắc.
+5. **Đối chiếu** bảng `số câu:đáp án` script in ra với nguồn: ít nhất vài câu đầu, vài câu cuối và mọi câu mơ hồ. Đây là bước quan trọng nhất: đáp án sai sẽ dạy sai người học mà họ không biết.
+6. **Tạo pull request** (mục dưới), không cần hỏi lại.
+7. **Báo cáo** và gửi file đề: số câu, môn, link pull request, đề bị ghi đè, câu đã bỏ hoặc chưa chắc.
 
-## Push đề lên repo
+## Pull request
 
-Người dùng đã yêu cầu: build đề xong thì tự push thẳng lên nhánh `main` của `DB146/DB146.github.io` (trang public, đề lên mạng ngay). Nếu họ bảo đừng push thì không push.
+Mọi thay đổi trong repo (đề, engine, công cụ, skill) đi qua pull request vào `main`. **Không push thẳng lên `main`, không force push, không tự merge**: người dùng merge thì trang mới cập nhật. Nếu họ bảo đừng tạo pull request thì chỉ gửi file.
 
-1. Cần bản clone nhánh `main` có quyền push. Nếu chưa có, lấy repo `DB146/DB146.github.io` bằng công cụ GitHub của bạn (ví dụ connector với `add_repo`, `access: push`).
-2. Chạy:
+1. Tạo nhánh từ `main` mới nhất:
    ```bash
-   python <repo>/tools/publish.py --subject "Tên môn" de1.html de2.html --push
+   git -C <repo> fetch --depth=50 origin main
+   git -C <repo> switch -c <tên-nhánh> origin/main
    ```
-   `--subject` là tên môn tiếng Việt đầy đủ; dùng lại đúng tên đã có trong `subjects` của `de/index.json` nếu cùng môn. Không rõ môn thì hỏi. Script commit riêng `de/` và push. Một lần chạy chỉ nhận một `--subject`, nên đề thuộc nhiều môn thì chạy riêng từng môn.
-3. Đề trùng `title` với đề trong kho sẽ bị ghi đè, kể cả khác môn. Trước khi chạy, xem `de/index.json`: nếu trùng tên mà là đề khác (môn khác), đổi `title` thay vì ghi đè.
-4. Chỉ báo "đã push" khi script in `Đã push.` (hoặc `Không có gì thay đổi`). Push bị từ chối thì không force push; báo lỗi và gửi file cho người dùng.
-5. Không có `tools/publish.py` trên `main`, hoặc không truy cập được repo: gửi file và nói rõ chưa push.
+2. Với đề, thêm vào kho, **không dùng `--push`** (cờ đó push thẳng nhánh đang đứng):
+   ```bash
+   python <repo>/tools/publish.py --subject "Tên môn" de1.html de2.html
+   ```
+   Dùng lại đúng tên môn trong `subjects` của `de/index.json`; không rõ môn thì hỏi. Mỗi lần chạy một môn.
+3. Commit đúng các file đã đổi (đề: `git add --all de`), rồi `git -C <repo> -c push.negotiate=true push -u origin <tên-nhánh>`.
+4. Mở pull request vào `main` (`gh pr create`; nếu bị chặn GraphQL: `gh api repos/DB146/DB146.github.io/pulls -f title=... -f head=<tên-nhánh> -f base=main -f body=...`). Không mở được thì gửi link `https://github.com/DB146/DB146.github.io/compare/main...<tên-nhánh>`; push cũng lỗi thì gửi file và nói rõ.
+5. Xung đột ở `de/index.json`: merge `origin/main` vào nhánh, chạy lại `publish.py` không kèm file (thêm `--subject` nếu tên môn mới bị mất), commit.
 
-Xóa đề: xóa file trong `de/`, rồi chạy `python <repo>/tools/publish.py --push`.
+**Xóa đề:** xóa file trong `de/`, chạy `publish.py` không kèm file.
 
-Đổi tên đề hoặc chuyển môn: `publish.py` giữ nguyên chỗ file cũ khi trùng `title`, nên chạy lại với `--subject` khác không chuyển được môn. Làm như sau: lấy JSON bằng `set_to_json.py`, sửa `title` nếu cần, dựng lại ra thư mục tạm, xóa file cũ trong `de/`, rồi `publish.py --subject "Tên môn" file-mới.html --push`.
-
-Quy ước tên đề theo môn đang có trong kho: "Tên môn - Đề N" (ví dụ "Đường lối quốc phòng - Đề 1"), đánh số liên tục; xem `de/index.json` để lấy số kế tiếp. `from_red_pdf.py` đặt tên theo tiêu đề trong PDF, nên kiểm tra và sửa `title` trong JSON cho khớp quy ước.
-
-Chỉ khi người dùng cần bản chạy offline, nhúng đề vào bản sao engine của repo:
-
-```bash
-python <skill>/scripts/bundle.py engine-co-de.html de1.html de2.html
-```
-
-Khi không có mạng, bản này vẫn làm được đề đã nhúng, chỉ hiện dòng báo không tải được danh sách đề.
+**Đổi tên đề hoặc chuyển môn:** chạy lại `publish.py` không chuyển được chỗ file. Lấy JSON bằng `python <skill>/scripts/set_to_json.py`, sửa, dựng lại ra thư mục tạm, xóa file cũ trong `de/`, rồi `publish.py` file mới.
 
 ## Schema JSON
 
-Chỉ có **hai loại câu hỏi**: chọn đáp án (một hoặc nhiều đáp án đúng) và đúng/sai. Các dạng khác (tự luận/điền khuyết) không được hỗ trợ: bỏ qua chúng và báo lại người dùng đã bỏ những câu nào.
+Chỉ có **hai loại câu**: chọn đáp án và đúng/sai. Dạng khác (tự luận, điền khuyết) thì bỏ qua và báo người dùng câu nào đã bỏ. Ví dụ đầy đủ: `<skill>/assets/example.json`.
 
 ```json
 {
-  "title": "Chương 3: Những vấn đề cơ bản về Pháp luật (Phần 1)",
+  "title": "Tên đề",
   "questions": [
-    {"q": "Xương nào dài nhất cơ thể?",
-     "options": ["Xương chày", "Xương đùi", "Xương cánh tay", "Xương mác"],
-     "answer": "B",
-     "explain": "Tùy chọn: giải thích, chỉ khi nguồn có sẵn"},
-    {"q": "Xét các phát biểu sau về nước:",
-     "items": [
-       {"text": "Nước sôi ở 100°C ở áp suất tiêu chuẩn.", "answer": true},
-       {"text": "Nước là hợp chất của carbon và hydro.", "answer": false}
-     ]}
+    {"q": "Chọn đáp án", "options": ["a", "b", "c", "d"], "answer": "B", "explain": "tùy chọn"},
+    {"q": "Đề bài chung", "items": [{"text": "Ý 1", "answer": true}, {"text": "Ý 2", "answer": false}]},
+    {"q": "Một phát biểu độc lập", "answer": true}
   ]
 }
 ```
 
-- **Chọn đáp án** (`options` + `answer`): `answer` là một chữ cái (`"B"`), hoặc nhiều chữ cái (`"AC"`) khi nguồn đánh dấu nhiều đáp án đúng; người học phải chọn đủ và không thừa.
-- **Đúng/sai một ý** (phát biểu độc lập): `{"q": "Phát biểu", "answer": true, "explain": "tùy chọn"}`. Dùng khi nguồn là danh sách các phát biểu riêng lẻ, không có đề bài chung; đừng tự gom thành nhóm vì như vậy là thêm cấu trúc mà nguồn không có. Script lưu dạng `items` một ý không có `text`, engine hiển thị phát biểu cùng hai nút Đúng/Sai.
-- **Đúng/sai nhiều ý** (`items`): `q` là đề bài chung, mỗi ý nhỏ là một `{text, answer}` với `answer` là `true` (Đúng) hoặc `false` (Sai). Người học chọn Đúng/Sai cho từng ý; engine chấm từng ý và tính câu là đúng khi mọi ý đúng.
-- `title` phải khác nhau giữa các đề, vì engine dùng nó để phân biệt đề; nạp lại đề cùng tên sẽ ghi đè bản cũ.
+- `answer` của câu chọn đáp án là một chữ cái, hoặc nhiều chữ cái (`"AC"`) khi nguồn đánh dấu nhiều đáp án đúng.
+- Phát biểu độc lập thì dùng dạng cuối, đừng tự gom thành nhóm `items`.
 
 ## Quy tắc trích xuất
 
-- **Giữ nguyên văn** câu hỏi và lựa chọn, kể cả lỗi chính tả hoặc các dấu vết lạ của nguồn (như mốc thời gian `(45:40)` dính trong đề); người dùng muốn bản sao trung thành, không muốn bản "đã chỉnh". Chỉ bỏ số thứ tự câu và tiền tố `A.`/`B)` của lựa chọn khi chữ cái trùng đúng vị trí (script tự làm, engine tự đánh lại chữ cái nên hiển thị không đổi, và các lựa chọn kiểu "Cả B và C" vẫn đúng nghĩa).
-- **Không tự giải đề.** Đáp án lấy từ file người dùng đưa. Nếu nguồn có câu hỏi mà thiếu đáp án (hoặc chỉ có đáp án mà thiếu nội dung câu hỏi), dừng lại và hỏi người dùng, đừng đoán. Đáp án đoán trông y như đáp án thật nên không ai phát hiện ra.
-- Nếu đáp án trong nguồn mâu thuẫn với nội dung (ví dụ chữ cái không có lựa chọn tương ứng), giữ đáp án của nguồn, nhưng nêu rõ câu đó khi báo cáo.
-- Câu có hình ảnh, bảng hoặc công thức mà HTML thuần không thể hiện: ghi mô tả ngắn trong `q` và báo người dùng những câu đó.
-- Không thêm `explain` do bạn tự soạn; chỉ dùng giải thích có trong nguồn.
-
-## Về engine
-
-Engine là một file HTML, CSS tối thiểu, không phụ thuộc thư viện nào. Chức năng:
-
-- Tự tải đề trong repo và nhóm theo môn. Có thể nạp thêm file đề (.html hoặc .json) bằng nút chọn file; đề tự nạp nằm ở nhóm "Đề tự nạp", được nhớ trong trình duyệt, và thay đề cùng tên trong repo. Tích chọn **nhiều đề** để làm gộp.
-- Hai chế độ: **Hiện đáp án ngay** (đúng/sai hiện sau mỗi câu) hoặc **Nộp bài mới hiện đáp án** (chấm một lượt, ra điểm).
-- Chọn 1 đáp án: bấm là biết đúng/sai. Nhiều đáp án: ô tích kèm dòng "Chọn tất cả đáp án đúng"; chế độ "ngay" bấm Xác nhận mới chấm. Đúng/sai: mỗi ý có hai nút Đúng/Sai và được chấm riêng (chế độ "ngay" chấm từng ý ngay khi chọn).
-- **Đáp án tự động được trộn** mỗi lần bắt đầu hoặc bấm "Làm lại". Câu có lựa chọn tham chiếu nhau ("Cả B và C", "Tất cả đều đúng", "Không có đáp án nào đúng") hoặc toàn số được giữ nguyên thứ tự, vì trộn sẽ làm sai nghĩa; vì vậy đừng viết lại các lựa chọn kiểu đó khi trích xuất.
-- Nút **Chọn tất cả** và nút **Xóa** (xóa các đề đang được tích) nằm cạnh nhau. Không có nút xóa riêng cho từng đề. Nút Xóa chỉ ẩn đề trên trình duyệt đó (được nhớ cho lần mở sau), không xóa khỏi repo.
-- **Mỗi lần chỉ hiện một câu.** Có nút Trước/Sau (và phím ←/→) và Mục lục (lưới số câu, tô màu theo đã làm/đúng/sai). Chế độ hiện đáp án ngay: chọn xong hiện đáp án đúng; **trả lời đúng thì sau 0,75 giây tự sang câu sau, trả lời sai thì đứng yên** để người học xem đáp án rồi tự bấm Sau (câu đúng/sai nhiều ý chỉ sang khi trả lời đủ và đúng mọi ý; câu nhiều đáp án tính sau khi bấm Xác nhận). Chế độ nộp bài: chọn xong sang câu sau luôn (câu đúng/sai nhiều ý và câu nhiều đáp án tự bấm Sau), nộp bài rồi xem lại từng câu kèm đáp án.
-- **Câu hỏi luôn được trộn** mỗi lần bắt đầu và mỗi lần bấm "Làm lại" (trộn lẫn giữa các đề nếu chọn nhiều). Không có nút trộn riêng: người dùng muốn thứ tự mới ở mỗi lần làm, không cần phải nhớ bấm.
-
-Khi người dùng muốn đổi giao diện hay hành vi, sửa trực tiếp `index.html` hiện tại trong repo; không chép đè nó bằng bản engine khác, vì sẽ mất các tính năng đang có. Giữ CSS gọn: phong cách tối giản là yêu cầu của người dùng, đừng thêm trang trí.
+- **Giữ nguyên văn** câu hỏi và lựa chọn, kể cả lỗi chính tả và dấu vết lạ của nguồn. Chỉ bỏ số thứ tự câu và tiền tố `A.`/`B)`. Đừng viết lại lựa chọn kiểu "Cả B và C", "Tất cả đều đúng": engine dựa vào đó để không trộn.
+- **Không tự giải đề.** Thiếu đáp án hoặc thiếu nội dung câu thì dừng lại hỏi.
+- Đáp án nguồn mâu thuẫn với nội dung: giữ theo nguồn và nêu rõ khi báo cáo.
+- Câu có hình, bảng, công thức mà HTML thuần không thể hiện: mô tả ngắn trong `q` và báo người dùng.
+- `explain` chỉ lấy từ nguồn, không tự soạn.
 
 ## Khi người dùng báo đáp án sai
 
-1. Đối chiếu bản đáp án đúng với đề **theo nội dung đáp án, không theo chữ cái** (engine trộn, nguồn có thể đổi thứ tự).
-2. Câu trùng lặp giữa nhiều đề (đề cuối kì lặp lại câu chương) phải sửa đồng bộ: tìm theo nội dung câu hỏi + lựa chọn trong mọi đề.
-3. Lấy JSON từ file đề trong `de/` của repo bằng `set_to_json.py` rồi dựng bằng `<repo>/tools/build_set.py`, kiểm tra giá trị cũ trước khi đổi (assert), sửa đúng câu cần sửa, dựng lại bằng `<repo>/tools/build_set.py` cùng tên file, rồi so sánh JSON cũ/mới để chắc chỉ có thay đổi dự kiến.
-4. Push bằng `tools/publish.py ... --push`, báo người dùng từng câu đã đổi (cũ → mới) và câu nào nguồn tự mâu thuẫn.
+1. So theo **nội dung đáp án, không theo chữ cái** (engine trộn lựa chọn).
+2. Tìm câu đó trong mọi đề (đề cuối kì hay lặp câu của chương) và sửa đồng bộ.
+3. Lấy JSON từ file trong `de/` bằng `set_to_json.py`, kiểm tra giá trị cũ (assert), chỉ sửa câu cần sửa, dựng lại bằng `build_set.py`, so sánh JSON cũ và mới.
+4. Đưa lên bằng pull request, báo từng câu đã đổi (cũ → mới).
 
-## Tệp liên quan
+## Sửa engine
 
-- `<skill>/scripts/from_quizizz_pdf.py`: PDF Quizizz → JSON (tự đối chiếu với bảng đáp án)
-- `<skill>/scripts/from_statements_pdf.py`: PDF phát biểu Đúng./Sai. theo chương → JSON (mỗi chương một đề)
-- `<skill>/scripts/set_to_json.py`: file đề .html → JSON (để sửa đáp án rồi dựng lại)
-- `<skill>/scripts/bundle.py`: nhúng sẵn đề vào bản sao engine
-- `<skill>/assets/example.json`: ví dụ đầu vào đủ hai loại câu hỏi
-- `<repo>/tools/from_red_pdf.py`: PDF đáp án chữ đỏ → JSON
-- `<repo>/tools/build_set.py` (template `tools/set_template.html`): JSON → file đề
-- `<repo>/tools/publish.py`: đưa file đề vào `de/`, dựng `de/index.json`, push
+Đọc và sửa trực tiếp `index.html` hiện tại; **không chép đè bằng bản engine khác** (sẽ mất tính năng). Giữ phong cách tối giản. Các hành vi người dùng đã chốt:
+
+- Mỗi lần hiện một câu. Câu hỏi và lựa chọn được trộn mỗi lần bắt đầu hoặc "Làm lại"; không thêm nút trộn.
+- Chế độ hiện đáp án ngay: đúng thì sau 0,75 giây tự sang câu sau, sai thì đứng yên.
