@@ -43,6 +43,64 @@ let sets = stored.slice(), remote = [], loading = true, loadError = '';
 let cur = 0, tocOpen = false, timer = 0, ed = null; // ed: đang sửa đề (edit.js)
 let pick = new Set(), mode = 'instant', qs = [], submitted = false, showSet = false;
 
+// ---- giữ nguyên màn hình khi tải lại trang ----
+// Trạng thái (đang làm bài, đang sửa đề, đề đã chọn, vị trí cuộn) lưu trong sessionStorage: riêng từng tab, mất khi đóng tab.
+const SNAP = 'quiz-view';
+const snap = read(() => sessionStorage.getItem(SNAP) || 'null', null); // đọc ngay từ đầu, trước khi màn hình đầu tiên ghi đè
+let snapReady = false, snapTimer = 0; // chỉ ghi sau khi đã khôi phục xong, kẻo ghi đè bản cũ bằng màn chọn đề trống
+try { history.scrollRestoration = 'manual' } catch (e) {}
+const persist = () => {
+  if (!snapReady) return;
+  try {
+    const o = {pick: [...pick], mode, y: scrollY};
+    if (qs.length) o.quiz = {cur, tocOpen, submitted, qs: qs.map(x => {
+      const s = sets.find(s => s.title == x.set), qi = s ? s.questions.indexOf(x.q) : -1;
+      // chỉ lưu vị trí câu trong đề; câu không còn nằm trong đề (hiếm) thì lưu nguyên câu
+      return {set: x.set, qi, t: x.q.q, sel: x.sel, ord: x.ord, done: x.done, ...(qi < 0 && {q: x.q})};
+    })};
+    if (ed) o.ed = {n: ed.n, from: ed.from, docs: ed.docs.map(d => ({title: d.title, i: d.i, dirty: d.dirty, ...(d.dirty && {qs: d.qs})}))};
+    sessionStorage.setItem(SNAP, JSON.stringify(o));
+  } catch (e) {}
+};
+const persistSoon = () => { clearTimeout(snapTimer); snapTimer = setTimeout(persist, 300) };
+// trạng thái làm bài còn khớp với câu hỏi hiện tại không (đề có thể đã đổi từ lần trước)
+const stateOk = x => {
+  const q = x.q;
+  if (Array.isArray(q.items)) return Array.isArray(x.sel) && x.sel.length == q.items.length && x.sel.every(v => v === null || typeof v == 'boolean');
+  const n = q.options.length;
+  if (!Array.isArray(x.ord) || x.ord.length != n || new Set(x.ord).size != n || !x.ord.every(j => Number.isInteger(j) && j >= 0 && j < n)) return false;
+  return q.answer.length > 1 ? Array.isArray(x.sel) && x.sel.every(Number.isInteger) : x.sel === null || Number.isInteger(x.sel);
+};
+function restoreView() {
+  const o = snap;
+  snapReady = true;
+  if (!o || qs.length || ed) return redraw(); // không có gì để khôi phục, hoặc người dùng đã thao tác trong lúc tải
+  const find = t => sets.find(s => s.title == t);
+  (o.pick || []).forEach(t => find(t) && pick.add(t));
+  if (o.mode == 'instant' || o.mode == 'submit') mode = o.mode;
+  if (o.quiz) {
+    qs = o.quiz.qs.flatMap(r => {
+      const s = find(r.set), qq = s ? (s.questions[r.qi]?.q === r.t ? s.questions[r.qi] : s.questions.find(z => z.q === r.t)) || r.q : r.q;
+      if (!s || !qq) return [];
+      const x = {q: qq, set: r.set, sel: r.sel, ord: r.ord, done: !!r.done};
+      return [stateOk(x) ? x : {q: qq, set: r.set, ...fresh2(qq)}];
+    });
+    submitted = !!o.quiz.submitted; tocOpen = !!o.quiz.tocOpen;
+    cur = Math.max(0, Math.min(qs.length - 1, o.quiz.cur | 0));
+  }
+  if (o.ed) {
+    const docs = o.ed.docs.flatMap(d => {
+      const s = find(d.title); if (!s) return [];
+      const keep = d.dirty && Array.isArray(d.qs) && d.qs.length; // bản nháp chưa lưu thì giữ lại
+      const draft = keep ? d.qs : JSON.parse(JSON.stringify(s.questions));
+      return [{title: d.title, qs: draft, i: Math.max(0, Math.min(draft.length - 1, d.i | 0)), dirty: !!keep}];
+    });
+    if (docs.length) ed = {docs, n: Math.max(0, Math.min(docs.length - 1, o.ed.n | 0)), from: o.ed.from, msg: ''};
+  }
+  ed ? editor() : qs.length ? quiz() : home();
+  requestAnimationFrame(() => scrollTo(0, o.y || 0));
+}
+
 const save = () => { try { localStorage.setItem('quiz-sets', JSON.stringify(sets.filter(s => !s.builtin)));
     // giữ cả tên đã ẩn từ trước, để lần tải lỗi mạng không làm đề đã xóa hiện lại
     const gone = new Set([...hidden, ...remote.map(r => r.title)].filter(t => !sets.some(s => s.title == t)));
@@ -69,7 +127,10 @@ const merge = () => {
   sets = [...inRepo, ...local.filter(s => !inRepo.includes(s))];
 };
 async function load() {
-  merge(); home();
+  // edit.js nằm sau script này: đợi trang parse xong rồi mới khôi phục (có thể phải mở lại trình sửa đề)
+  const dom = new Promise(r => document.readyState == 'loading' ? addEventListener('DOMContentLoaded', r, {once: true}) : r());
+  merge();
+  if (snap && (snap.quiz || snap.ed)) app.innerHTML = '<p>Đang khôi phục…</p>'; else home();
   try {
     const index = await (await get('de/index.json')).json();
     const got = await Promise.allSettled(index.sets.map(async e => {
@@ -81,7 +142,8 @@ async function load() {
   } catch (e) { loadError = 'Không tải được danh sách đề. Kiểm tra mạng rồi tải lại trang.' }
   loading = false;
   merge();
-  redraw();
+  await dom;
+  restoreView(); // không có gì để khôi phục thì vẽ màn chọn đề
 }
 
 // ---- PWA: cài như ứng dụng, dùng được khi mất mạng (sw.js) ----
@@ -286,6 +348,12 @@ document.addEventListener('keydown', e => {
   if (ed || !qs.length || e.target.id == 'file' || !$('nav')) return;
   if (e.key == 'ArrowLeft') go(cur - 1); else if (e.key == 'ArrowRight') go(cur + 1);
 });
+
+// ghi lại màn hình mỗi khi vẽ lại, khi gõ trong trình sửa, và chắc chắn trước lúc rời trang (tải lại, đóng, chuyển tab)
+new MutationObserver(persistSoon).observe(app, {childList: true, subtree: true});
+app.addEventListener('input', persistSoon);
+addEventListener('pagehide', persist);
+document.addEventListener('visibilitychange', () => document.visibilityState == 'hidden' && persist());
 
 load();
 </script>
