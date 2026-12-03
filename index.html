@@ -14,7 +14,7 @@ header{position:sticky;top:0;background:Canvas;padding:.5em 0;border-bottom:1px 
 section{padding:1em 0;border-bottom:1px solid #8884}
 label{display:block}
 .q{font-weight:bold;white-space:pre-line}
-.set{display:flex;gap:.5em;align-items:flex-start;margin:.35em 0}.set label{flex:1;min-width:0}.set button{white-space:nowrap}
+.set{display:flex;gap:.5em;align-items:flex-start;margin:.35em 0}.set label{flex:1;min-width:0}.set button{border:0;background:none;color:inherit;font:.75em/2.1 system-ui,sans-serif;padding:0 .8em;cursor:pointer}
 .hist{margin:.2em 0 .8em 1.5em;padding:.2em .8em;border-left:3px solid #8886}.hist>div{padding:.3em 0;border-bottom:1px solid #8884}.hist li{white-space:pre-line}
 .done{margin:.5em 0}
 .tf label{display:inline;margin-right:1em}
@@ -236,10 +236,10 @@ const KIND = {retry: 'làm lại câu sai', bank: 'làm lại ý sai'};
 function histHTML(s, i, list) {
   if (!list.length) return '<div class="hist"><p>Chưa có lượt làm nào. Lượt làm được ghi lại khi làm xong hết câu (hoặc bấm Nộp bài).</p></div>';
   return `<div class="hist">${list.map(h => {
-    const notes = [h.mode == 'submit' ? 'nộp bài' : 'hiện đáp án ngay', KIND[h.kind], h.mixed > 1 && `trộn ${h.mixed} đề`].filter(Boolean).join(' · ');
+    const notes = [h.mode == 'submit' ? 'Thi' : 'Ôn tập', KIND[h.kind], h.mixed > 1 && `trộn ${h.mixed} đề`].filter(Boolean).join(' · ');
     return `<div><b>${h.c}/${h.n}</b> (${Math.round(100 * h.c / h.n)}%) · ${esc(new Date(h.at).toLocaleString('vi-VN', {dateStyle: 'short', timeStyle: 'short'}))} <small>${esc(notes)}</small>
 ${h.wrong.length ? `<details><summary>Câu sai (${h.wrong.length})</summary><ul>${h.wrong.map(w => `<li>${esc(w)}</li>`).join('')}</ul></details>` : ''}</div>`;
-  }).join('')}<p><button data-act="clearhist" data-i="${i}">Xóa lịch sử đề này</button></p></div>`;
+  }).join('')}<p><button data-act="clearhist" data-i="${i}">Xóa lịch sử</button></p></div>`;
 }
 
 function begin(list, k) {
@@ -265,11 +265,11 @@ ${sets.map((s, i) => {
   const group = groupOf(s);
   const head = i && groupOf(sets[i - 1]) == group ? '' : `<h2><label><input type="checkbox" data-group="${esc(group)}"> ${esc(group)}</label></h2>`;
   const list = hist[s.title] || [], open = openHist.has(s.title);
-  return `${head}<div class="set"><label><input type="checkbox" data-set="${i}" ${pick.has(s.title) ? 'checked' : ''}> ${esc(s.title)} (${s.questions.length} câu)${s.base ? ' <small title="Đã sửa cục bộ">·</small>' : ''}</label><button data-act="hist" data-i="${i}" aria-expanded="${open}">Lịch sử${list.length ? ` (${list.length})` : ''}</button></div>${open ? histHTML(s, i, list) : ''}`;
+  return `${head}<div class="set"><label><input type="checkbox" data-set="${i}" ${pick.has(s.title) ? 'checked' : ''}> ${esc(s.title)} (${s.questions.length} câu)${s.base ? ' <small title="Đã sửa cục bộ">·</small>' : ''}</label><button data-act="hist" data-i="${i}" aria-expanded="${open}" aria-label="Lịch sử làm bài" title="Lịch sử làm bài">${open ? '▼' : '▶'}</button></div>${open ? histHTML(s, i, list) : ''}`;
 }).join('')}
 <p><button data-act="all">Chọn tất cả</button> <button data-act="edit">Sửa</button> <button data-act="del">Xóa</button></p>
-<p><label><input type="radio" name="mode" value="instant" ${mode == 'instant' ? 'checked' : ''}> Hiện đáp án ngay</label>
-<label><input type="radio" name="mode" value="submit" ${mode == 'submit' ? 'checked' : ''}> Nộp bài mới hiện đáp án</label></p>
+<p><label><input type="radio" name="mode" value="instant" ${mode == 'instant' ? 'checked' : ''}> Ôn tập</label>
+<label><input type="radio" name="mode" value="submit" ${mode == 'submit' ? 'checked' : ''}> Thi</label></p>
 <p><button data-act="start">Bắt đầu</button> <button data-act="bank">Làm lại ý sai</button></p>
 ${pwaHTML()}`;
   syncGroups();

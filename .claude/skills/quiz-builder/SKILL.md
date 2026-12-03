@@ -100,5 +100,5 @@ Chỉ có **hai loại câu**: chọn đáp án và đúng/sai. Dạng khác (t�
 Đọc và sửa trực tiếp `index.html` hiện tại; **không chép đè bằng bản engine khác** (sẽ mất tính năng). Giữ phong cách tối giản. Các hành vi người dùng đã chốt:
 
 - Mỗi lần hiện một câu. Câu hỏi và lựa chọn được trộn mỗi lần bắt đầu hoặc "Làm lại"; không thêm nút trộn.
-- Chế độ hiện đáp án ngay: đúng thì sau 0,75 giây tự sang câu sau, sai thì đứng yên.
+- Chế độ Ôn tập (hiện đáp án ngay): đúng thì sau 0,75 giây tự sang câu sau, sai thì đứng yên.
 - Dùng được hoàn toàn khi mất mạng; có mạng thì lấy bản mới. `sw.js` tự lưu mọi đề trong `de/index.json`, nên thêm hay sửa đề không phải đụng vào nó. Nếu engine cần thêm file tĩnh mới, thêm file đó vào `SHELL` trong `sw.js`.
