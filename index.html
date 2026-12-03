@@ -59,9 +59,9 @@ const persist = () => {
   try {
     const o = {pick: [...pick], mode, hist: [...openHist], y: scrollY};
     if (qs.length) o.quiz = {cur, tocOpen, submitted, kind, logged, qs: qs.map(x => {
-      const s = sets.find(s => s.title == x.set), qi = s ? s.questions.indexOf(origOf(x)) : -1;
+      const s = sets.find(s => s.title == x.set), qi = s ? s.questions.indexOf(x.q) : -1;
       // chỉ lưu vị trí câu trong đề; câu không còn nằm trong đề (hiếm) thì lưu nguyên câu
-      return {set: x.set, qi, t: x.q.q, sel: x.sel, ord: x.ord, done: x.done, sub: x.sub, ...(qi < 0 && {q: origOf(x)})};
+      return {set: x.set, qi, t: x.q.q, sel: x.sel, ord: x.ord, done: x.done, ...(qi < 0 && {q: x.q})};
     })};
     if (ed) o.ed = {n: ed.n, from: ed.from, docs: ed.docs.map(d => ({title: d.title, i: d.i, dirty: d.dirty, ...(d.dirty && {qs: d.qs})}))};
     sessionStorage.setItem(SNAP, JSON.stringify(o));
@@ -88,9 +88,8 @@ function restoreView() {
     qs = o.quiz.qs.flatMap(r => {
       const s = find(r.set), qq = s ? (s.questions[r.qi]?.q === r.t ? s.questions[r.qi] : s.questions.find(z => z.q === r.t)) || r.q : r.q;
       if (!s || !qq) return [];
-      const base = entry(r.set, qq, r.sub);
-      const x = {...base, sel: r.sel, ord: r.ord, done: !!r.done};
-      return [stateOk(x) ? x : {...base, ...fresh2(base.q)}];
+      const x = {q: qq, set: r.set, sel: r.sel, ord: r.ord, done: !!r.done};
+      return [stateOk(x) ? x : {q: qq, set: r.set, ...fresh2(qq)}];
     });
     submitted = !!o.quiz.submitted; tocOpen = !!o.quiz.tocOpen;
     kind = o.quiz.kind || ''; logged = !!o.quiz.logged;
@@ -187,57 +186,27 @@ const shown = x => mode == 'instant' ? answered(x) : submitted;
 const right = x => isTF(x) ? x.q.items.every((it, k) => x.sel[k] === it.answer)
   : isMulti(x) ? x.sel.length == keys(x).length && keys(x).every(j => x.sel.includes(j)) : x.sel === keys(x)[0];
 
-// ---- một câu trong bài làm ----
-// sub: chỉ làm một số ý của câu đúng/sai (vị trí ý trong câu gốc); khi đó src là câu gốc, q là câu đã lọc
-const origOf = x => x.src || x.q;
-const entry = (set, q, sub) => {
-  const ok = Array.isArray(sub) && Array.isArray(q.items) && sub.length && sub.length < q.items.length && sub.every(k => q.items[k]);
-  const shownQ = ok ? {...q, items: sub.map(k => q.items[k])} : q;
-  return {q: shownQ, set, ...(ok && {src: q, sub}), ...fresh2(shownQ)};
-};
-
-// ---- lịch sử làm bài và các ý đang sai (lưu trong trình duyệt) ----
-const HIST = 'quiz-history', WRONG = 'quiz-wrong', KEEP = 50; // KEEP: số lượt giữ lại cho mỗi đề
-const loadMap = key => read(() => localStorage.getItem(key) || '{}', {});
-const store = (key, v) => { try { localStorage.setItem(key, JSON.stringify(v)) } catch (e) {} };
+// ---- lịch sử làm bài (lưu trong trình duyệt) ----
+const HIST = 'quiz-history', KEEP = 50; // KEEP: số lượt giữ lại cho mỗi đề
+const loadHist = () => read(() => localStorage.getItem(HIST) || '{}', {});
+const storeHist = v => { try { localStorage.setItem(HIST, JSON.stringify(v)) } catch (e) {} };
 // nhận ra câu theo nội dung, nên đổi thứ tự câu trong đề không làm lệch
 const qKey = q => JSON.stringify([q.q, q.options || q.items.map(it => it.text)]);
 
-// ghi kết quả đã chấm: ý sai thì thêm vào, làm đúng lại thì bỏ ra. only: chỉ chấm một ý đúng/sai
-function mark(list, only) {
-  const bank = loadMap(WRONG);
-  for (const x of list) {
-    const set = bank[x.set] || {}, key = qKey(origOf(x));
-    if (isTF(x)) {
-      const bad = new Set(Array.isArray(set[key]) ? set[key] : []);
-      x.q.items.forEach((it, k) => {
-        if (only !== undefined && k != only) return;
-        const at = x.sub ? x.sub[k] : k;
-        x.sel[k] === it.answer ? bad.delete(at) : bad.add(at);
-      });
-      bad.size ? set[key] = [...bad].sort((a, b) => a - b) : delete set[key];
-    } else right(x) ? delete set[key] : set[key] = 1;
-    Object.keys(set).length ? bank[x.set] = set : delete bank[x.set];
-  }
-  store(WRONG, bank);
-}
-
-// các câu đang sai của một đề; câu đúng/sai chỉ giữ những ý sai
-const wrongOf = (s, bank) => s.questions.flatMap((q, i) => {
-  const key = qKey(q), v = bank[s.title]?.[key];
-  if (!v || s.questions.findIndex(z => qKey(z) == key) != i) return []; // câu lặp lại trong đề chỉ lấy một lần
-  if (!Array.isArray(q.items)) return [{q, n: 1}];
-  const sub = Array.isArray(v) ? v.filter(k => q.items[k]) : [];
-  return sub.length ? [{q, sub, n: sub.length}] : [];
-});
-// chưa tích đề nào thì lấy ý sai của mọi đề
+// các câu sai ở lần làm gần nhất của một đề; câu nhiều ý sai một ý cũng là sai cả câu
+const wrongOf = (s, hist) => {
+  const keys = new Set(hist[s.title]?.[0]?.keys);
+  // delete trả về true đúng một lần: câu lặp lại trong đề chỉ lấy một lần
+  return s.questions.filter(q => keys.delete(qKey(q)));
+};
+// chưa tích đề nào thì lấy câu sai của mọi đề
 const wrongPicked = () => {
-  const bank = loadMap(WRONG), chosen = sets.filter(s => pick.has(s.title));
-  return (chosen.length ? chosen : sets).flatMap(s => wrongOf(s, bank).map(w => ({...w, set: s.title})));
+  const hist = loadHist(), chosen = sets.filter(s => pick.has(s.title));
+  return (chosen.length ? chosen : sets).flatMap(s => wrongOf(s, hist).map(q => ({q, set: s.title})));
 };
 const syncWrong = () => {
   const b = app.querySelector('[data-act="bank"]'); if (!b) return;
-  const n = wrongPicked().reduce((t, w) => t + w.n, 0);
+  const n = wrongPicked().length;
   b.textContent = `Làm lại ý sai (${n})`;
   b.disabled = !n;
 };
@@ -247,12 +216,14 @@ const finished = () => mode == 'instant' ? qs.every(answered) : submitted;
 function finish() {
   if (logged || !qs.length || !finished()) return;
   logged = true;
-  const hist = loadMap(HIST), titles = [...new Set(qs.map(x => x.set))], at = Date.now();
+  const hist = loadHist(), titles = [...new Set(qs.map(x => x.set))], at = Date.now();
   for (const t of titles) {
     const mine = qs.filter(x => x.set == t), bad = mine.filter(x => !right(x));
-    hist[t] = [{at, mode, kind, mixed: titles.length, n: mine.length, c: mine.length - bad.length, wrong: bad.map(wrongText)}, ...(hist[t] || [])].slice(0, KEEP);
+    // keys chỉ cần cho lần gần nhất, bỏ ở các lượt cũ cho đỡ tốn chỗ
+    const older = (hist[t] || []).slice(0, KEEP - 1).map(({keys, ...h}) => h);
+    hist[t] = [{at, mode, kind, mixed: titles.length, n: mine.length, c: mine.length - bad.length, wrong: bad.map(wrongText), keys: bad.map(x => qKey(x.q))}, ...older];
   }
-  store(HIST, hist);
+  storeHist(hist);
 }
 // mô tả câu sai để xem lại trong lịch sử, kèm đáp án đúng
 const wrongText = x => {
@@ -285,7 +256,7 @@ const syncGroups = () => app.querySelectorAll('[data-group]').forEach(box => {
 });
 function home() {
   qs = [];
-  const hist = loadMap(HIST);
+  const hist = loadHist();
   app.innerHTML = `<h1>Bộ đề</h1>
 <p><input type="file" id="file" multiple accept=".html,.htm,.json"></p>
 ${loading ? '<p>Đang tải đề…</p>' : loadError ? `<p class="no">${loadError}</p>` : ''}
@@ -328,11 +299,11 @@ function qHTML(x, i) {
     body = '<div class="tf">' + q.items.map((it, k) => {
       const v = x.sel[k], sh = itemShown(x, k), ok = v === it.answer;
       const lab = (val, t) => `<label class="${sh ? (it.answer === val ? 'ok' : v === val ? 'no' : '') : ''}"><input type="radio" name="q${i}_${k}" data-k="${k}" value="${val ? 1 : 0}" ${v === val ? 'checked' : ''} ${sh ? 'disabled' : ''}> ${t}</label>`;
-      return `<div>${it.text ? String.fromCharCode(97 + (x.sub ? x.sub[k] : k)) + ') ' + esc(it.text) + '<br>' : ''}${lab(true, 'Đúng')}${lab(false, 'Sai')}</div>`;
+      return `<div>${it.text ? String.fromCharCode(97 + k) + ') ' + esc(it.text) + '<br>' : ''}${lab(true, 'Đúng')}${lab(false, 'Sai')}</div>`;
     }).join('') + '</div>';
     if (s) {
       const one = q.items.length == 1 && !q.items[0].text, n = q.items.filter((it, k) => x.sel[k] === it.answer).length;
-      res = `<div class="${right(x) ? 'ok' : 'no'}">${one ? (right(x) ? 'Đúng' : 'Sai — đáp án: ' + (q.items[0].answer ? 'Đúng' : 'Sai')) : `Đúng ${n}/${q.items.length} ý`}</div>`;
+      res = `<div class="${right(x) ? 'ok' : 'no'}">${one ? (right(x) ? 'Đúng' : 'Sai — đáp án: ' + (q.items[0].answer ? 'Đúng' : 'Sai')) : `${right(x) ? 'Đúng' : 'Sai'} — đúng ${n}/${q.items.length} ý`}</div>`;
     }
   } else {
     const multi = isMulti(x), k = keys(x), has = j => multi ? x.sel.includes(j) : x.sel === j;
@@ -394,11 +365,11 @@ app.addEventListener('click', e => {
   else if (a == 'start') {
     const chosen = sets.filter(s => pick.has(s.title));
     if (!chosen.length) return alert('Chọn ít nhất một đề.');
-    begin(chosen.flatMap(s => s.questions.map(q => entry(s.title, q))), '');
+    begin(chosen.flatMap(s => s.questions.map(q => ({q, set: s.title, ...fresh2(q)}))), '');
   }
   else if (a == 'bank') {
     const list = wrongPicked();
-    if (list.length) begin(list.map(w => entry(w.set, w.q, w.sub)), 'bank');
+    if (list.length) begin(list.map(w => ({...w, ...fresh2(w.q)})), 'bank');
   }
   else if (a == 'retry') {
     clearTimeout(timer);
@@ -411,8 +382,8 @@ app.addEventListener('click', e => {
   }
   else if (a == 'clearhist') {
     const t = sets[+b.dataset.i].title;
-    if (!confirm(`Xóa lịch sử và các ý sai đã lưu của đề "${t}"?`)) return;
-    for (const key of [HIST, WRONG]) { const o = loadMap(key); delete o[t]; store(key, o); }
+    if (!confirm(`Xóa lịch sử làm bài của đề "${t}"?`)) return;
+    const hist = loadHist(); delete hist[t]; storeHist(hist);
     home();
   }
   else if (a == 'install') { installEvent.prompt(); installEvent = null; home(); }
@@ -423,13 +394,13 @@ app.addEventListener('click', e => {
   else if (a == 'toc') { tocOpen = !tocOpen; quiz(); }
   else if (a == 'reset') { qs.forEach(x => Object.assign(x, fresh2(x.q))); shuffle(qs); submitted = false; logged = false; cur = 0; go(0); }
   else if (a == 'check') {
-    qs[cur].done = true; mark([qs[cur]]); finish(); quiz();
+    qs[cur].done = true; finish(); quiz();
     advance(cur);
   }
   else if (a == 'submit') {
     const u = qs.filter(x => !answered(x)).length;
     if (u && !confirm(`Còn ${u} câu chưa trả lời. Vẫn nộp bài?`)) return;
-    submitted = true; mark(qs); finish(); go(0);
+    submitted = true; finish(); go(0);
   }
 });
 
@@ -456,7 +427,7 @@ app.addEventListener('change', e => {
     return quiz(); // không tự sang câu: còn có thể tích thêm
   }
   else { if (mode == 'instant' && x.sel !== null) return; x.sel = +t.value; }
-  if (mode == 'instant') { mark([x], isTF(x) ? +t.dataset.k : undefined); finish(); }
+  finish();
   quiz();
   // instant: chỉ khi đúng mới tự sang câu; nộp-bài: trả lời xong (câu một lựa chọn) sang câu sau ngay
   if (mode == 'instant') advance(i);
