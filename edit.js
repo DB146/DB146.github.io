@@ -89,10 +89,11 @@ function saveEdit() {
     // đang làm bài: thay câu đã đổi, giữ tiến độ các câu còn lại
     qs = qs.flatMap(x => {
       if (x.set != d.title) return [x];
-      const q = next.questions.find(q => same(q, x.q));
-      if (q) return [{...x, q}];
-      const at = old.indexOf(x.q), repl = next.questions.length == old.length && next.questions[at];
-      return repl ? [{q: repl, set: x.set, ...fresh2(repl)}] : [];
+      const q = next.questions.find(q => same(q, origOf(x)));
+      if (q) return [x.sub ? {...x, src: q} : {...x, q}];
+      const at = old.indexOf(origOf(x)), repl = next.questions.length == old.length && next.questions[at];
+      // số ý không đổi thì vẫn chỉ làm lại đúng những ý đang làm
+      return repl ? [entry(x.set, repl, repl.items?.length == origOf(x).items?.length ? x.sub : undefined)] : [];
     });
   }
   save();
@@ -233,7 +234,7 @@ function restore() {
 app.addEventListener('click', e => {
   if (e.target.closest('[data-editq]')) {
     const x = qs[cur], s = sets.find(s => s.title == x.set);
-    return openEditor([x.set], s ? Math.max(0, s.questions.indexOf(x.q)) : 0, cur);
+    return openEditor([x.set], s ? Math.max(0, s.questions.indexOf(origOf(x))) : 0, cur);
   }
   const b = e.target.closest('[data-ed]'); if (!b || !ed) return;
   const a = b.dataset.ed, d = doc(), q = d.qs[d.i], k = +b.dataset.k;
