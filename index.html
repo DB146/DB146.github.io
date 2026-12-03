@@ -14,7 +14,9 @@ header{position:sticky;top:0;background:Canvas;padding:.5em 0;border-bottom:1px 
 section{padding:1em 0;border-bottom:1px solid #8884}
 label{display:block}
 .q{font-weight:bold;white-space:pre-line}
-.set{margin:.2em 0}
+.set{display:flex;gap:.5em;align-items:flex-start;margin:.35em 0}.set label{flex:1;min-width:0}.set button{white-space:nowrap}
+.hist{margin:.2em 0 .8em 1.5em;padding:.2em .8em;border-left:3px solid #8886}.hist>div{padding:.3em 0;border-bottom:1px solid #8884}.hist li{white-space:pre-line}
+.done{margin:.5em 0}
 .tf label{display:inline;margin-right:1em}
 .ok{color:green}.no{color:crimson}
 nav{display:flex;gap:.5em;align-items:center;margin:.5em 0}
@@ -42,6 +44,9 @@ const hidden = read(() => localStorage.getItem('quiz-hidden') || '[]', []);
 let sets = stored.slice(), remote = [], loading = true, loadError = '';
 let cur = 0, tocOpen = false, timer = 0, ed = null; // ed: đang sửa đề (edit.js)
 let pick = new Set(), mode = 'instant', qs = [], submitted = false, showSet = false;
+// kind: '' làm cả đề, 'retry' làm lại câu sai, 'bank' làm lại ý sai; logged: lượt này đã ghi vào lịch sử
+let kind = '', logged = false;
+const openHist = new Set(); // tên các đề đang mở lịch sử ở trang chủ
 
 // ---- giữ nguyên màn hình khi tải lại trang ----
 // Trạng thái (đang làm bài, đang sửa đề, đề đã chọn, vị trí cuộn) lưu trong sessionStorage: riêng từng tab, mất khi đóng tab.
@@ -52,8 +57,8 @@ try { history.scrollRestoration = 'manual' } catch (e) {}
 const persist = () => {
   if (!snapReady) return;
   try {
-    const o = {pick: [...pick], mode, y: scrollY};
-    if (qs.length) o.quiz = {cur, tocOpen, submitted, qs: qs.map(x => {
+    const o = {pick: [...pick], mode, hist: [...openHist], y: scrollY};
+    if (qs.length) o.quiz = {cur, tocOpen, submitted, kind, logged, qs: qs.map(x => {
       const s = sets.find(s => s.title == x.set), qi = s ? s.questions.indexOf(x.q) : -1;
       // chỉ lưu vị trí câu trong đề; câu không còn nằm trong đề (hiếm) thì lưu nguyên câu
       return {set: x.set, qi, t: x.q.q, sel: x.sel, ord: x.ord, done: x.done, ...(qi < 0 && {q: x.q})};
@@ -77,6 +82,7 @@ function restoreView() {
   if (!o || qs.length || ed) return redraw(); // không có gì để khôi phục, hoặc người dùng đã thao tác trong lúc tải
   const find = t => sets.find(s => s.title == t);
   (o.pick || []).forEach(t => find(t) && pick.add(t));
+  (o.hist || []).forEach(t => find(t) && openHist.add(t));
   if (o.mode == 'instant' || o.mode == 'submit') mode = o.mode;
   if (o.quiz) {
     qs = o.quiz.qs.flatMap(r => {
@@ -86,6 +92,7 @@ function restoreView() {
       return [stateOk(x) ? x : {q: qq, set: r.set, ...fresh2(qq)}];
     });
     submitted = !!o.quiz.submitted; tocOpen = !!o.quiz.tocOpen;
+    kind = o.quiz.kind || ''; logged = !!o.quiz.logged;
     cur = Math.max(0, Math.min(qs.length - 1, o.quiz.cur | 0));
   }
   if (o.ed) {
@@ -179,6 +186,66 @@ const shown = x => mode == 'instant' ? answered(x) : submitted;
 const right = x => isTF(x) ? x.q.items.every((it, k) => x.sel[k] === it.answer)
   : isMulti(x) ? x.sel.length == keys(x).length && keys(x).every(j => x.sel.includes(j)) : x.sel === keys(x)[0];
 
+// ---- lịch sử làm bài (lưu trong trình duyệt) ----
+const HIST = 'quiz-history', KEEP = 50; // KEEP: số lượt giữ lại cho mỗi đề
+const loadHist = () => read(() => localStorage.getItem(HIST) || '{}', {});
+const storeHist = v => { try { localStorage.setItem(HIST, JSON.stringify(v)) } catch (e) {} };
+// nhận ra câu theo nội dung, nên đổi thứ tự câu trong đề không làm lệch
+const qKey = q => JSON.stringify([q.q, q.options || q.items.map(it => it.text)]);
+
+// các câu sai ở lần làm gần nhất của một đề; câu nhiều ý sai một ý cũng là sai cả câu
+const wrongOf = (s, hist) => {
+  const keys = new Set(hist[s.title]?.[0]?.keys);
+  // delete trả về true đúng một lần: câu lặp lại trong đề chỉ lấy một lần
+  return s.questions.filter(q => keys.delete(qKey(q)));
+};
+// chưa tích đề nào thì lấy câu sai của mọi đề
+const wrongPicked = () => {
+  const hist = loadHist(), chosen = sets.filter(s => pick.has(s.title));
+  return (chosen.length ? chosen : sets).flatMap(s => wrongOf(s, hist).map(q => ({q, set: s.title})));
+};
+const syncWrong = () => {
+  const b = app.querySelector('[data-act="bank"]'); if (!b) return;
+  const n = wrongPicked().length;
+  b.textContent = `Làm lại ý sai (${n})`;
+  b.disabled = !n;
+};
+
+const finished = () => mode == 'instant' ? qs.every(answered) : submitted;
+// làm xong thì ghi một lượt cho mỗi đề có mặt trong bài
+function finish() {
+  if (logged || !qs.length || !finished()) return;
+  logged = true;
+  const hist = loadHist(), titles = [...new Set(qs.map(x => x.set))], at = Date.now();
+  for (const t of titles) {
+    const mine = qs.filter(x => x.set == t), bad = mine.filter(x => !right(x));
+    // keys chỉ cần cho lần gần nhất, bỏ ở các lượt cũ cho đỡ tốn chỗ
+    const older = (hist[t] || []).slice(0, KEEP - 1).map(({keys, ...h}) => h);
+    hist[t] = [{at, mode, kind, mixed: titles.length, n: mine.length, c: mine.length - bad.length, wrong: bad.map(wrongText), keys: bad.map(x => qKey(x.q))}, ...older];
+  }
+  storeHist(hist);
+}
+// mô tả câu sai để xem lại trong lịch sử, kèm đáp án đúng
+const wrongText = x => {
+  const q = x.q;
+  if (!isTF(x)) return `${q.q}\n→ Đáp án: ${keys(x).map(j => q.options[j]).join('; ')}`;
+  return [q.q, ...q.items.flatMap((it, k) => x.sel[k] === it.answer ? [] : [`→ ${it.text ? it.text + ': ' : 'Đáp án: '}${it.answer ? 'Đúng' : 'Sai'}`])].join('\n');
+};
+
+const KIND = {retry: 'làm lại câu sai', bank: 'làm lại ý sai'};
+function histHTML(s, i, list) {
+  if (!list.length) return '<div class="hist"><p>Chưa có lượt làm nào. Lượt làm được ghi lại khi làm xong hết câu (hoặc bấm Nộp bài).</p></div>';
+  return `<div class="hist">${list.map(h => {
+    const notes = [h.mode == 'submit' ? 'nộp bài' : 'hiện đáp án ngay', KIND[h.kind], h.mixed > 1 && `trộn ${h.mixed} đề`].filter(Boolean).join(' · ');
+    return `<div><b>${h.c}/${h.n}</b> (${Math.round(100 * h.c / h.n)}%) · ${esc(new Date(h.at).toLocaleString('vi-VN', {dateStyle: 'short', timeStyle: 'short'}))} <small>${esc(notes)}</small>
+${h.wrong.length ? `<details><summary>Câu sai (${h.wrong.length})</summary><ul>${h.wrong.map(w => `<li>${esc(w)}</li>`).join('')}</ul></details>` : ''}</div>`;
+  }).join('')}<p><button data-act="clearhist" data-i="${i}">Xóa lịch sử đề này</button></p></div>`;
+}
+
+function begin(list, k) {
+  qs = shuffle(list); kind = k; logged = false; submitted = false; cur = 0; tocOpen = false; go(0);
+}
+
 // ---- màn hình chọn đề ----
 const groupOf = s => s.subject || 'Đề tự nạp';
 // ô của môn: tích khi mọi đề đã chọn, gạch ngang khi mới chọn một phần
@@ -189,6 +256,7 @@ const syncGroups = () => app.querySelectorAll('[data-group]').forEach(box => {
 });
 function home() {
   qs = [];
+  const hist = loadHist();
   app.innerHTML = `<h1>Bộ đề</h1>
 <p><input type="file" id="file" multiple accept=".html,.htm,.json"></p>
 ${loading ? '<p>Đang tải đề…</p>' : loadError ? `<p class="no">${loadError}</p>` : ''}
@@ -196,14 +264,16 @@ ${sets.length || loading ? '' : '<p>Chưa có đề nào. Chọn file đề (.ht
 ${sets.map((s, i) => {
   const group = groupOf(s);
   const head = i && groupOf(sets[i - 1]) == group ? '' : `<h2><label><input type="checkbox" data-group="${esc(group)}"> ${esc(group)}</label></h2>`;
-  return `${head}<div class="set"><label><input type="checkbox" data-set="${i}" ${pick.has(s.title) ? 'checked' : ''}> ${esc(s.title)} (${s.questions.length} câu)${s.base ? ' <small title="Đã sửa cục bộ">·</small>' : ''}</label></div>`;
+  const list = hist[s.title] || [], open = openHist.has(s.title);
+  return `${head}<div class="set"><label><input type="checkbox" data-set="${i}" ${pick.has(s.title) ? 'checked' : ''}> ${esc(s.title)} (${s.questions.length} câu)${s.base ? ' <small title="Đã sửa cục bộ">·</small>' : ''}</label><button data-act="hist" data-i="${i}" aria-expanded="${open}">Lịch sử${list.length ? ` (${list.length})` : ''}</button></div>${open ? histHTML(s, i, list) : ''}`;
 }).join('')}
 <p><button data-act="all">Chọn tất cả</button> <button data-act="edit">Sửa</button> <button data-act="del">Xóa</button></p>
 <p><label><input type="radio" name="mode" value="instant" ${mode == 'instant' ? 'checked' : ''}> Hiện đáp án ngay</label>
 <label><input type="radio" name="mode" value="submit" ${mode == 'submit' ? 'checked' : ''}> Nộp bài mới hiện đáp án</label></p>
-<p><button data-act="start">Bắt đầu</button></p>
+<p><button data-act="start">Bắt đầu</button> <button data-act="bank">Làm lại ý sai</button></p>
 ${pwaHTML()}`;
   syncGroups();
+  syncWrong();
 }
 
 async function addFiles(files) {
@@ -233,7 +303,7 @@ function qHTML(x, i) {
     }).join('') + '</div>';
     if (s) {
       const one = q.items.length == 1 && !q.items[0].text, n = q.items.filter((it, k) => x.sel[k] === it.answer).length;
-      res = `<div class="${right(x) ? 'ok' : 'no'}">${one ? (right(x) ? 'Đúng' : 'Sai — đáp án: ' + (q.items[0].answer ? 'Đúng' : 'Sai')) : `Đúng ${n}/${q.items.length} ý`}</div>`;
+      res = `<div class="${right(x) ? 'ok' : 'no'}">${one ? (right(x) ? 'Đúng' : 'Sai — đáp án: ' + (q.items[0].answer ? 'Đúng' : 'Sai')) : `${right(x) ? 'Đúng' : 'Sai'} — đúng ${n}/${q.items.length} ý`}</div>`;
     }
   } else {
     const multi = isMulti(x), k = keys(x), has = j => multi ? x.sel.includes(j) : x.sel === j;
@@ -249,9 +319,10 @@ function qHTML(x, i) {
 
 function quiz() {
   showSet = new Set(qs.map(x => x.set)).size > 1;
-  const n = qs.length;
+  const n = qs.length, bad = finished() ? qs.filter(x => !right(x)).length : 0;
+  const done = !finished() ? '' : `<div class="done">Đã làm xong: đúng ${n - bad}/${n}. ${bad ? `<button data-act="retry">Làm lại câu sai (${bad})</button>` : 'Không có câu sai.'}</div>`;
   app.innerHTML = `<header><button data-act="home">← Đề</button> <button data-act="reset">Làm lại</button> <button data-editq>Sửa</button>${mode == 'submit' && !submitted ? ' <button data-act="submit">Nộp bài</button>' : ''} <span id="stat"></span>
-<nav><button data-act="prev" ${cur ? '' : 'disabled'}>‹ Trước</button><span>Câu ${cur + 1}/${n}</span><button data-act="toc">Mục lục</button><button data-act="next" ${cur < n - 1 ? '' : 'disabled'}>Sau ›</button></nav>
+${done}<nav><button data-act="prev" ${cur ? '' : 'disabled'}>‹ Trước</button><span>Câu ${cur + 1}/${n}</span><button data-act="toc">Mục lục</button><button data-act="next" ${cur < n - 1 ? '' : 'disabled'}>Sau ›</button></nav>
 ${tocOpen ? `<div class="toc">${qs.map((x, i) => `<button data-act="go" data-i="${i}" class="${i == cur ? 'cur ' : ''}${shown(x) ? (right(x) ? 'ok' : 'no') : answered(x) ? 'a' : ''}">${i + 1}</button>`).join('')}</div>` : ''}</header>
 ${qHTML(qs[cur], cur)}`;
   stat();
@@ -294,8 +365,26 @@ app.addEventListener('click', e => {
   else if (a == 'start') {
     const chosen = sets.filter(s => pick.has(s.title));
     if (!chosen.length) return alert('Chọn ít nhất một đề.');
-    qs = shuffle(chosen.flatMap(s => s.questions.map(q => ({q, set: s.title, ...fresh2(q)}))));
-    submitted = false; cur = 0; tocOpen = false; go(0);
+    begin(chosen.flatMap(s => s.questions.map(q => ({q, set: s.title, ...fresh2(q)}))), '');
+  }
+  else if (a == 'bank') {
+    const list = wrongPicked();
+    if (list.length) begin(list.map(w => ({...w, ...fresh2(w.q)})), 'bank');
+  }
+  else if (a == 'retry') {
+    clearTimeout(timer);
+    begin(qs.filter(x => !right(x)).map(x => ({...x, ...fresh2(x.q)})), 'retry');
+  }
+  else if (a == 'hist') {
+    const t = sets[+b.dataset.i].title;
+    openHist.has(t) ? openHist.delete(t) : openHist.add(t);
+    home();
+  }
+  else if (a == 'clearhist') {
+    const t = sets[+b.dataset.i].title;
+    if (!confirm(`Xóa lịch sử làm bài của đề "${t}"?`)) return;
+    const hist = loadHist(); delete hist[t]; storeHist(hist);
+    home();
   }
   else if (a == 'install') { installEvent.prompt(); installEvent = null; home(); }
   else if (a == 'home') { clearTimeout(timer); home(); }
@@ -303,15 +392,15 @@ app.addEventListener('click', e => {
   else if (a == 'next') go(cur + 1);
   else if (a == 'go') go(+b.dataset.i);
   else if (a == 'toc') { tocOpen = !tocOpen; quiz(); }
-  else if (a == 'reset') { qs.forEach(x => Object.assign(x, fresh2(x.q))); shuffle(qs); submitted = false; cur = 0; go(0); }
+  else if (a == 'reset') { qs.forEach(x => Object.assign(x, fresh2(x.q))); shuffle(qs); submitted = false; logged = false; cur = 0; go(0); }
   else if (a == 'check') {
-    qs[cur].done = true; quiz();
+    qs[cur].done = true; finish(); quiz();
     advance(cur);
   }
   else if (a == 'submit') {
     const u = qs.filter(x => !answered(x)).length;
     if (u && !confirm(`Còn ${u} câu chưa trả lời. Vẫn nộp bài?`)) return;
-    submitted = true; go(0);
+    submitted = true; finish(); go(0);
   }
 });
 
@@ -319,14 +408,14 @@ app.addEventListener('change', e => {
   if (ed) return; // edit.js xử lý
   const t = e.target;
   if (t.id == 'file') return addFiles(t.files);
-  if (t.dataset.set !== undefined) { const s = sets[+t.dataset.set].title; t.checked ? pick.add(s) : pick.delete(s); return syncGroups(); }
+  if (t.dataset.set !== undefined) { const s = sets[+t.dataset.set].title; t.checked ? pick.add(s) : pick.delete(s); syncGroups(); return syncWrong(); }
   if (t.dataset.group !== undefined) {
     sets.forEach((s, i) => {
       if (groupOf(s) != t.dataset.group) return;
       t.checked ? pick.add(s.title) : pick.delete(s.title);
       app.querySelector(`[data-set="${i}"]`).checked = t.checked;
     });
-    return;
+    return syncWrong();
   }
   if (t.name == 'mode') { mode = t.value; return; }
   const sec = t.closest('section'); if (!sec) return;
@@ -338,6 +427,7 @@ app.addEventListener('change', e => {
     return quiz(); // không tự sang câu: còn có thể tích thêm
   }
   else { if (mode == 'instant' && x.sel !== null) return; x.sel = +t.value; }
+  finish();
   quiz();
   // instant: chỉ khi đúng mới tự sang câu; nộp-bài: trả lời xong (câu một lựa chọn) sang câu sau ngay
   if (mode == 'instant') advance(i);
