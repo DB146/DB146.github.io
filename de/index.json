@@ -2,7 +2,8 @@
  "subjects": {
   "cong-tac-quoc-phong": "Công tác quốc phòng",
   "duong-loi-quoc-phong": "Đường lối quốc phòng",
-  "phap-luat-dai-cuong": "Pháp luật đại cương"
+  "phap-luat-dai-cuong": "Pháp luật đại cương",
+  "quan-su-chung": "Quân sự chung"
  },
  "sets": [
   {
@@ -190,6 +191,54 @@
    "subject": "phap-luat-dai-cuong",
    "file": "de/phap-luat-dai-cuong/dung-sai-chuong-3-nha-nuoc-cong-hoa-xa-hoi-chu-nghia-viet-nam.html",
    "count": 16
+  },
+  {
+   "title": "Quân sự chung - Bài 1",
+   "subject": "quan-su-chung",
+   "file": "de/quan-su-chung/quan-su-chung-bai-1.html",
+   "count": 18
+  },
+  {
+   "title": "Quân sự chung - Bài 2",
+   "subject": "quan-su-chung",
+   "file": "de/quan-su-chung/quan-su-chung-bai-2.html",
+   "count": 19
+  },
+  {
+   "title": "Quân sự chung - Bài 3",
+   "subject": "quan-su-chung",
+   "file": "de/quan-su-chung/quan-su-chung-bai-3.html",
+   "count": 16
+  },
+  {
+   "title": "Quân sự chung - Bài 4",
+   "subject": "quan-su-chung",
+   "file": "de/quan-su-chung/quan-su-chung-bai-4.html",
+   "count": 30
+  },
+  {
+   "title": "Quân sự chung - Bài 5",
+   "subject": "quan-su-chung",
+   "file": "de/quan-su-chung/quan-su-chung-bai-5.html",
+   "count": 27
+  },
+  {
+   "title": "Quân sự chung - Bài 6",
+   "subject": "quan-su-chung",
+   "file": "de/quan-su-chung/quan-su-chung-bai-6.html",
+   "count": 21
+  },
+  {
+   "title": "Quân sự chung - Bài 7",
+   "subject": "quan-su-chung",
+   "file": "de/quan-su-chung/quan-su-chung-bai-7.html",
+   "count": 23
+  },
+  {
+   "title": "Quân sự chung - Bài 8",
+   "subject": "quan-su-chung",
+   "file": "de/quan-su-chung/quan-su-chung-bai-8.html",
+   "count": 45
   }
  ]
 }
