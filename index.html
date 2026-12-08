@@ -234,7 +234,7 @@ const wrongText = x => {
 
 const KIND = {retry: 'làm lại câu sai', bank: 'làm lại ý sai'};
 function histHTML(s, i, list) {
-  if (!list.length) return '<div class="hist"><p>Chưa có lượt làm nào. Lượt làm được ghi lại khi làm xong hết câu (hoặc bấm Nộp bài).</p></div>';
+  if (!list.length) return '<div class="hist"><p>Chưa ghi nhận bài làm. Bài làm được ghi nhận khi làm hết đề (Ôn tập) hoặc nhấn Nộp bài (Thi).</p></div>';
   return `<div class="hist">${list.map(h => {
     const notes = [h.mode == 'submit' ? 'Thi' : 'Ôn tập', KIND[h.kind], h.mixed > 1 && `trộn ${h.mixed} đề`].filter(Boolean).join(' · ');
     return `<div><b>${h.c}/${h.n}</b> (${Math.round(100 * h.c / h.n)}%) · ${esc(new Date(h.at).toLocaleString('vi-VN', {dateStyle: 'short', timeStyle: 'short'}))} <small>${esc(notes)}</small>
