@@ -195,7 +195,7 @@
    "title": "Nâng cao - Chương 1: Nhập môn Pháp luật đại cương",
    "subject": "phap-luat-dai-cuong",
    "file": "de/phap-luat-dai-cuong/nang-cao-chuong-1-nhap-mon-phap-luat-dai-cuong.html",
-   "count": 11
+   "count": 18
   },
   {
    "title": "Nâng cao - Chương 2: Nhà nước (Phần 1)",
@@ -207,7 +207,13 @@
    "title": "Nâng cao - Chương 2: Nhà nước (Phần 2)",
    "subject": "phap-luat-dai-cuong",
    "file": "de/phap-luat-dai-cuong/nang-cao-chuong-2-nha-nuoc-phan-2.html",
-   "count": 16
+   "count": 30
+  },
+  {
+   "title": "Nâng cao - Chương 2: Nhà nước (Phần 3)",
+   "subject": "phap-luat-dai-cuong",
+   "file": "de/phap-luat-dai-cuong/nang-cao-chuong-2-nha-nuoc-phan-3.html",
+   "count": 25
   },
   {
    "title": "Nâng cao - Chương 3: Pháp luật (Phần 1)",
@@ -219,13 +225,103 @@
    "title": "Nâng cao - Chương 3: Pháp luật (Phần 2)",
    "subject": "phap-luat-dai-cuong",
    "file": "de/phap-luat-dai-cuong/nang-cao-chuong-3-phap-luat-phan-2.html",
-   "count": 28
+   "count": 30
+  },
+  {
+   "title": "Nâng cao - Chương 3: Pháp luật (Phần 3)",
+   "subject": "phap-luat-dai-cuong",
+   "file": "de/phap-luat-dai-cuong/nang-cao-chuong-3-phap-luat-phan-3.html",
+   "count": 30
+  },
+  {
+   "title": "Nâng cao - Chương 3: Pháp luật (Phần 4)",
+   "subject": "phap-luat-dai-cuong",
+   "file": "de/phap-luat-dai-cuong/nang-cao-chuong-3-phap-luat-phan-4.html",
+   "count": 20
   },
   {
    "title": "Nâng cao - Chương 4: Các hệ thống pháp luật trên thế giới",
    "subject": "phap-luat-dai-cuong",
    "file": "de/phap-luat-dai-cuong/nang-cao-chuong-4-cac-he-thong-phap-luat-tren-the-gioi.html",
-   "count": 16
+   "count": 20
+  },
+  {
+   "title": "Nâng cao - Chương 5: Các ngành luật (Phần 1)",
+   "subject": "phap-luat-dai-cuong",
+   "file": "de/phap-luat-dai-cuong/nang-cao-chuong-5-cac-nganh-luat-phan-1.html",
+   "count": 30
+  },
+  {
+   "title": "Nâng cao - Chương 5: Các ngành luật (Phần 2)",
+   "subject": "phap-luat-dai-cuong",
+   "file": "de/phap-luat-dai-cuong/nang-cao-chuong-5-cac-nganh-luat-phan-2.html",
+   "count": 26
+  },
+  {
+   "title": "Nâng cao - Chương 6: Phòng, chống tham nhũng",
+   "subject": "phap-luat-dai-cuong",
+   "file": "de/phap-luat-dai-cuong/nang-cao-chuong-6-phong-chong-tham-nhung.html",
+   "count": 21
+  },
+  {
+   "title": "Nâng cao - Chương 7: Sở hữu trí tuệ",
+   "subject": "phap-luat-dai-cuong",
+   "file": "de/phap-luat-dai-cuong/nang-cao-chuong-7-so-huu-tri-tue.html",
+   "count": 26
+  },
+  {
+   "title": "Nâng cao - Tình huống Chương 2: Nhà nước (Phần 1)",
+   "subject": "phap-luat-dai-cuong",
+   "file": "de/phap-luat-dai-cuong/nang-cao-tinh-huong-chuong-2-nha-nuoc-phan-1.html",
+   "count": 22
+  },
+  {
+   "title": "Nâng cao - Tình huống Chương 2: Nhà nước (Phần 2)",
+   "subject": "phap-luat-dai-cuong",
+   "file": "de/phap-luat-dai-cuong/nang-cao-tinh-huong-chuong-2-nha-nuoc-phan-2.html",
+   "count": 22
+  },
+  {
+   "title": "Nâng cao - Tình huống Chương 3: Pháp luật (Phần 1)",
+   "subject": "phap-luat-dai-cuong",
+   "file": "de/phap-luat-dai-cuong/nang-cao-tinh-huong-chuong-3-phap-luat-phan-1.html",
+   "count": 22
+  },
+  {
+   "title": "Nâng cao - Tình huống Chương 3: Pháp luật (Phần 2)",
+   "subject": "phap-luat-dai-cuong",
+   "file": "de/phap-luat-dai-cuong/nang-cao-tinh-huong-chuong-3-phap-luat-phan-2.html",
+   "count": 22
+  },
+  {
+   "title": "Nâng cao - Tình huống Chương 4: Hệ thống pháp luật thế giới",
+   "subject": "phap-luat-dai-cuong",
+   "file": "de/phap-luat-dai-cuong/nang-cao-tinh-huong-chuong-4-he-thong-phap-luat-the-gioi.html",
+   "count": 8
+  },
+  {
+   "title": "Nâng cao - Tình huống Chương 5: Các ngành luật (Phần 1)",
+   "subject": "phap-luat-dai-cuong",
+   "file": "de/phap-luat-dai-cuong/nang-cao-tinh-huong-chuong-5-cac-nganh-luat-phan-1.html",
+   "count": 19
+  },
+  {
+   "title": "Nâng cao - Tình huống Chương 5: Các ngành luật (Phần 2)",
+   "subject": "phap-luat-dai-cuong",
+   "file": "de/phap-luat-dai-cuong/nang-cao-tinh-huong-chuong-5-cac-nganh-luat-phan-2.html",
+   "count": 18
+  },
+  {
+   "title": "Nâng cao - Tình huống Chương 6: Phòng, chống tham nhũng",
+   "subject": "phap-luat-dai-cuong",
+   "file": "de/phap-luat-dai-cuong/nang-cao-tinh-huong-chuong-6-phong-chong-tham-nhung.html",
+   "count": 12
+  },
+  {
+   "title": "Nâng cao - Tình huống Chương 7: Sở hữu trí tuệ",
+   "subject": "phap-luat-dai-cuong",
+   "file": "de/phap-luat-dai-cuong/nang-cao-tinh-huong-chuong-7-so-huu-tri-tue.html",
+   "count": 15
   }
  ]
 }
