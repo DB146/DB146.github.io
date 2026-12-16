@@ -1,0 +1,128 @@
+<!doctype html>
+<html lang="vi">
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width,initial-scale=1">
+<title>Vận dụng - Chương 1: Nhập môn</title>
+<style>
+:root{color-scheme:light dark}
+body{font:16px/1.6 system-ui,sans-serif;max-width:44em;margin:2em auto;padding:0 1em}
+li{margin:1em 0;white-space:pre-line}
+.ok{font-weight:bold}
+</style>
+<h1>Vận dụng - Chương 1: Nhập môn</h1>
+<ol id="list"></ol>
+<script type="application/json" id="quiz">{
+ "format": "quiz-v1",
+ "title": "Vận dụng - Chương 1: Nhập môn",
+ "questions": [
+  {
+   "q": "Một đề tài so sánh chế định hợp đồng trong luật Việt Nam và luật Pháp để tìm điểm giống, khác. Đề tài chủ yếu dùng phương pháp nào?",
+   "options": [
+    "So sánh pháp luật",
+    "Phân tích logic quy phạm",
+    "Quy nạp và diễn dịch",
+    "Xã hội học cụ thể"
+   ],
+   "answer": "A",
+   "explain": "Đối chiếu quy phạm, chế định giữa các quốc gia là so sánh pháp luật."
+  },
+  {
+   "q": "Nhóm sinh viên phát 500 phiếu thăm dò dư luận về việc đội mũ bảo hiểm rồi rút ra nhận xét. Đây là phương pháp nào?",
+   "options": [
+    "Xã hội học cụ thể",
+    "So sánh pháp luật",
+    "Quy nạp và diễn dịch",
+    "Phân tích logic quy phạm"
+   ],
+   "answer": "A",
+   "explain": "Phương pháp này dựa trên tư liệu điều tra xã hội học và thăm dò dư luận."
+  },
+  {
+   "q": "Người nghiên cứu tách một điều luật thành các bộ phận cấu thành và tìm mối liên hệ lôgíc giữa chúng. Đây là phương pháp nào?",
+   "options": [
+    "Phân tích logic quy phạm",
+    "Xã hội học cụ thể",
+    "So sánh pháp luật",
+    "Quy nạp và diễn dịch"
+   ],
+   "answer": "A",
+   "explain": "Đối tượng xử lý là chính quy phạm và các bộ phận của nó."
+  },
+  {
+   "q": "Từ nhiều vụ việc riêng lẻ, người nghiên cứu khái quát thành nhận định chung, rồi dùng nhận định đó xem xét vụ việc khác. Đây là phương pháp nào?",
+   "options": [
+    "Phân tích logic quy phạm",
+    "Quy nạp và diễn dịch",
+    "Xã hội học cụ thể",
+    "So sánh pháp luật"
+   ],
+   "answer": "B",
+   "explain": "Đi từ riêng đến chung và ngược lại."
+  },
+  {
+   "q": "Trong hệ thống khoa học pháp lý, Luật so sánh được xếp vào nhóm nào?",
+   "options": [
+    "Khoa học pháp lý quốc tế",
+    "Khoa học pháp lý chuyên ngành",
+    "Khoa học pháp lý cơ bản",
+    "Khoa học pháp lý ứng dụng - kỹ thuật"
+   ],
+   "answer": "C",
+   "explain": "Nhóm cơ bản còn gọi là khoa học lý luận và lịch sử."
+  },
+  {
+   "q": "Tâm lý học tư pháp thuộc nhóm khoa học pháp lý nào?",
+   "options": [
+    "Cơ bản",
+    "Chuyên ngành và liên ngành",
+    "Ứng dụng - kỹ thuật",
+    "Quốc tế"
+   ],
+   "answer": "C",
+   "explain": "Nhóm này dùng kiến thức của khoa học khác để giải quyết vấn đề pháp lý."
+  },
+  {
+   "q": "Khoa học luật môi trường (trong nước) thuộc nhóm nào?",
+   "options": [
+    "Ứng dụng - kỹ thuật",
+    "Quốc tế",
+    "Cơ bản",
+    "Chuyên ngành và liên ngành"
+   ],
+   "answer": "D",
+   "explain": "Luật môi trường là chuyên ngành. Luật môi trường quốc tế mới thuộc nhóm quốc tế."
+  },
+  {
+   "q": "Môn nào KHÔNG thuộc nhóm khoa học pháp lý cơ bản?",
+   "options": [
+    "Triết học pháp luật",
+    "Lịch sử các học thuyết chính trị",
+    "Lý luận chung về Nhà nước và pháp luật",
+    "Tội phạm học"
+   ],
+   "answer": "D",
+   "explain": "Tội phạm học thuộc nhóm ứng dụng - kỹ thuật."
+  },
+  {
+   "q": "Nội dung nào thuộc đối tượng nghiên cứu của Pháp luật đại cương?",
+   "options": [
+    "Kỹ thuật giám định dấu vết và chứng cứ trong điều tra vụ án",
+    "Quy luật hình thành, tồn tại, phát triển của Nhà nước và pháp luật",
+    "Thủ tục giải quyết từng loại tranh chấp cụ thể tại Tòa án",
+    "Toàn bộ quy định chi tiết của từng ngành luật đang có hiệu lực"
+   ],
+   "answer": "B",
+   "explain": "Môn học nghiên cứu những vấn đề cơ bản và bao quát nhất."
+  }
+ ]
+}</script>
+<script>
+const d = JSON.parse(document.getElementById('quiz').textContent);
+const e = s => String(s).replace(/[&<>]/g, c => ({'&':'&amp;','<':'&lt;','>':'&gt;'}[c]));
+document.getElementById('list').innerHTML = d.questions.map(q => {
+  const body = Array.isArray(q.items)
+    ? q.items.map((it, k) => `<div>${it.text ? String.fromCharCode(97 + k) + ') ' + e(it.text) + ' ' : ''}<b>${it.answer ? 'Đúng' : 'Sai'}</b></div>`).join('')
+    : q.options.map((o, j) => `<div${q.answer.includes(String.fromCharCode(65 + j)) ? ' class="ok"' : ''}>${String.fromCharCode(65 + j)}. ${e(o)}</div>`).join('');
+  return `<li>${e(q.q)}${body}${q.explain ? `<div><i>${e(q.explain)}</i></div>` : ''}</li>`;
+}).join('');
+</script>
