@@ -1,0 +1,809 @@
+<!doctype html>
+<html lang="vi">
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width,initial-scale=1">
+<title>Quân sự chung - Bài 7</title>
+<style>
+:root{color-scheme:light dark}
+body{font:16px/1.6 system-ui,sans-serif;max-width:44em;margin:2em auto;padding:0 1em}
+li{margin:1em 0;white-space:pre-line}
+.ok{font-weight:bold}
+</style>
+<h1>Quân sự chung - Bài 7</h1>
+<ol id="list"></ol>
+<script type="application/json" id="quiz">{
+ "format": "quiz-v1",
+ "title": "Quân sự chung - Bài 7",
+ "questions": [
+  {
+   "q": "Theo điều lệ, ba môn quân sự phối hợp gồm những môn nào?",
+   "options": [
+    "Bắn súng thể thao, đẩy tạ, chạy vũ trang",
+    "Bắn súng quân dụng, vượt vật cản, chạy vũ trang",
+    "Bắn súng quân dụng, ném lựu đạn, chạy vũ trang",
+    "Bắn súng quân dụng, ném lựu đạn, bơi vũ trang"
+   ],
+   "answer": "C"
+  },
+  {
+   "q": "Trình tự thi đấu ba môn quân sự phối hợp trong hai ngày là gì?",
+   "options": [
+    "Sáng ngày 1 bắn súng, chiều ngày 1 ném lựu đạn, sáng ngày 2 chạy vũ trang",
+    "Sáng ngày 1 ném lựu đạn, chiều ngày 1 bắn súng, sáng ngày 2 chạy vũ trang",
+    "Sáng ngày 1 bắn súng, sáng ngày 2 ném lựu đạn, chiều ngày 2 chạy vũ trang",
+    "Sáng ngày 1 chạy vũ trang, chiều ngày 1 bắn súng, sáng ngày 2 ném lựu đạn"
+   ],
+   "answer": "A"
+  },
+  {
+   "q": "Cự ly chạy vũ trang của nam và nữ là bao nhiêu?",
+   "options": [
+    "Nam 5000m, nữ 3000m",
+    "Nam 3000m, nữ 2000m",
+    "Nam 1500m, nữ 800m",
+    "Nam 3000m, nữ 1500m"
+   ],
+   "answer": "D"
+  },
+  {
+   "q": "Khiếu nại phải được đưa đến Hội đồng Trọng tài chậm nhất khi nào?",
+   "options": [
+    "Một giờ sau khi kết thúc môn thi đó",
+    "Một giờ trước khi kết thúc môn thi đó",
+    "30 phút sau khi kết thúc môn thi đó",
+    "24 giờ sau khi kết thúc môn thi đó"
+   ],
+   "answer": "A"
+  },
+  {
+   "q": "Khiếu nại cần kiểm tra thì phải được quyết định trong thời gian bao lâu kể từ lúc nhận đơn?",
+   "options": [
+    "48 giờ",
+    "24 giờ",
+    "12 giờ",
+    "1 giờ"
+   ],
+   "answer": "B"
+  },
+  {
+   "q": "Quyết định cuối cùng về khiếu nại thuộc về ai?",
+   "options": [
+    "Tổng trọng tài",
+    "Đoàn trưởng",
+    "Trọng tài trưởng môn thi",
+    "Ban tổ chức nhà trường"
+   ],
+   "answer": "A"
+  },
+  {
+   "q": "Khi đoàn trưởng vắng mặt, ai thay thế?",
+   "options": [
+    "Đội trưởng",
+    "Đấu thủ dự bị",
+    "Trọng tài",
+    "Huấn luyện viên"
+   ],
+   "answer": "A"
+  },
+  {
+   "q": "Khi điểm cá nhân toàn năng bằng nhau, thứ tự các môn được dùng để so sánh là gì?",
+   "options": [
+    "Bắn súng, ném lựu đạn, chạy vũ trang",
+    "Bắn súng, chạy vũ trang, ném lựu đạn",
+    "Chạy vũ trang, bắn súng, ném lựu đạn",
+    "Ném lựu đạn, bắn súng, chạy vũ trang"
+   ],
+   "answer": "C"
+  },
+  {
+   "q": "Khi hai đoàn bằng tổng điểm toàn đoàn, đoàn nào xếp trên?",
+   "options": [
+    "Đoàn có nhiều vận động viên hơn",
+    "Đoàn có đội nam xếp hạng cao hơn",
+    "Hai đoàn luôn xếp bằng nhau",
+    "Đoàn có đội nữ xếp hạng cao hơn"
+   ],
+   "answer": "D"
+  },
+  {
+   "q": "Sáng ngày thi đấu thứ nhất thi môn gì?",
+   "options": [
+    "Chạy vũ trang",
+    "Bắn súng quân dụng",
+    "Ném lựu đạn",
+    "Không thi môn nào"
+   ],
+   "answer": "B"
+  },
+  {
+   "q": "Chiều ngày thi đấu thứ nhất thi môn gì?",
+   "options": [
+    "Chạy vũ trang",
+    "Ném lựu đạn",
+    "Không thi môn nào",
+    "Bắn súng quân dụng"
+   ],
+   "answer": "B"
+  },
+  {
+   "q": "Sáng ngày thi đấu thứ hai thi môn gì?",
+   "options": [
+    "Bắn súng quân dụng",
+    "Chạy vũ trang",
+    "Ném lựu đạn",
+    "Không thi môn nào"
+   ],
+   "answer": "B"
+  },
+  {
+   "q": "Trang phục thi đấu ba môn quân sự phối hợp là gì?",
+   "options": [
+    "Quần áo lao động hoặc thể thao, đi giày hoặc chân đất",
+    "Quần áo thể thao, bắt buộc đi giày",
+    "Quân phục dã chiến, bắt buộc đi giày vải",
+    "Quần áo lao động, đi dép hoặc chân đất"
+   ],
+   "answer": "A"
+  },
+  {
+   "q": "Vận động viên đeo số thi đấu và kết quả bốc thăm thế nào?",
+   "options": [
+    "Cả hai đều đeo ở lưng",
+    "Số thi đấu ở ngực, kết quả bốc thăm ở lưng",
+    "Số thi đấu ở lưng, kết quả bốc thăm ở ngực",
+    "Số thi đấu ở tay áo, kết quả bốc thăm ở ngực"
+   ],
+   "answer": "B"
+  },
+  {
+   "q": "Điều kiện nào người dự thi phải có về sức khỏe?",
+   "options": [
+    "Xác nhận của tổng trọng tài",
+    "Chứng nhận đủ sức khỏe của bác sĩ",
+    "Lời cam đoan của vận động viên",
+    "Giấy xác nhận của đoàn trưởng"
+   ],
+   "answer": "B"
+  },
+  {
+   "q": "Đâu là TRÁCH NHIỆM của người dự thi?",
+   "options": [
+    "Đề nghị giải thích kết quả thi đấu",
+    "Tuân thủ quy tắc quản lý, sử dụng súng và đạn",
+    "Báo cáo trực tiếp trọng tài khi thật cần thiết",
+    "Được bắn thử để kiểm tra súng"
+   ],
+   "answer": "B"
+  },
+  {
+   "q": "Đâu là QUYỀN HẠN của người dự thi?",
+   "options": [
+    "Có mặt đúng giờ cùng trang bị đã quy định",
+    "Được bắn thử để kiểm tra súng",
+    "Thực hiện đúng hướng dẫn của trọng tài",
+    "Nghiêm túc thực hiện điều lệ thi đấu"
+   ],
+   "answer": "B"
+  },
+  {
+   "q": "Đâu là TRÁCH NHIỆM của đoàn trưởng (đội trưởng)?",
+   "options": [
+    "Giúp đỡ vận động viên trong khi thi đấu",
+    "Chuyển khiếu nại của đoàn đến Hội đồng Trọng tài",
+    "Đề nghị Hội đồng Trọng tài kiểm tra kết quả",
+    "Bảo đảm an toàn mọi mặt của đoàn (đội)"
+   ],
+   "answer": "D"
+  },
+  {
+   "q": "Đâu là QUYỀN HẠN của đoàn trưởng (đội trưởng)?",
+   "options": [
+    "Đề nghị Hội đồng Trọng tài kiểm tra và giải thích kết quả",
+    "Tự ý thay đổi đấu thủ",
+    "Báo cáo thay đổi đăng ký với Hội đồng Trọng tài",
+    "Bảo đảm đưa đoàn đến địa điểm thi kịp thời"
+   ],
+   "answer": "A"
+  },
+  {
+   "q": "Đoàn trưởng (đội trưởng) KHÔNG được làm việc nào?",
+   "options": [
+    "Chuyển khiếu nại đến Hội đồng Trọng tài",
+    "Tự ý rút đấu thủ khỏi cuộc thi",
+    "Dự họp Hội đồng Trọng tài với quyền tư vấn",
+    "Tham dự bốc thăm"
+   ],
+   "answer": "B"
+  },
+  {
+   "q": "Khi đội trưởng vắng mặt thì xử lý thế nào?",
+   "options": [
+    "Hội đồng Trọng tài cử người ngoài đội",
+    "Chỉ định một đấu thủ thay mặt chỉ huy đội",
+    "Trọng tài chỉ huy đội",
+    "Đội bị hủy quyền thi đấu"
+   ],
+   "answer": "B"
+  },
+  {
+   "q": "Khi xếp hạng đồng đội mà tổng điểm bằng nhau (theo mục xác định thành tích), đội nào xếp trên?",
+   "options": [
+    "Đội có điểm chạy cao nhất",
+    "Đội có nhiều vận động viên hơn",
+    "Đội có đoàn trưởng bốc thăm trước",
+    "Đội có vận động viên xếp thứ hạng cao hơn"
+   ],
+   "answer": "D"
+  },
+  {
+   "q": "Súng dùng để thi bắn súng quân dụng là loại nào?",
+   "options": [
+    "Súng ngắn K54 hoặc tiểu liên AK",
+    "Súng trường SKS hoặc súng B41",
+    "Trung liên RPĐ hoặc tiểu liên AK",
+    "Súng trường SKS hoặc tiểu liên AK"
+   ],
+   "answer": "D"
+  },
+  {
+   "q": "Lực cò của súng thi đấu phải không nhẹ dưới bao nhiêu?",
+   "options": [
+    "1 kg",
+    "3 kg",
+    "1,5 kg",
+    "2 kg"
+   ],
+   "answer": "D"
+  },
+  {
+   "q": "Điều kiện bắn súng quân dụng là gì?",
+   "options": [
+    "Bia số 7B, cự ly 100m, nằm bắn có bệ tì, 5 viên",
+    "Bia số 4 có vòng, cự ly 100m, nằm bắn có bệ tì, 3 viên",
+    "Bia số 4 có vòng, cự ly 50m, đứng bắn, 3 viên",
+    "Bia số 4 có vòng, cự ly 100m, quỳ bắn, 3 viên"
+   ],
+   "answer": "B"
+  },
+  {
+   "q": "Nếu thi bắn súng thể thao thì cự ly và loại bia là gì?",
+   "options": [
+    "50m, bia số 4",
+    "100m, bia số 7B",
+    "100m, bia số 4",
+    "50m, bia số 7B"
+   ],
+   "answer": "D"
+  },
+  {
+   "q": "Vận động viên bắn súng phải có mặt ở vị trí điểm danh trước giờ thi của mình bao lâu?",
+   "options": [
+    "20 phút",
+    "15 phút",
+    "45 phút",
+    "30 phút"
+   ],
+   "answer": "D"
+  },
+  {
+   "q": "Trọng lượng lựu đạn thi đấu của nam và nữ là bao nhiêu?",
+   "options": [
+    "Nam 600g, nữ 400-450g",
+    "Nam 500-520g, nữ 400g",
+    "Nam 600g, nữ 500-520g",
+    "Nam 700g, nữ 600g"
+   ],
+   "answer": "C"
+  },
+  {
+   "q": "Lựu đạn phải rơi trong hành lang rộng bao nhiêu thì được tính thành tích?",
+   "options": [
+    "10m",
+    "15m",
+    "4m",
+    "20m"
+   ],
+   "answer": "A"
+  },
+  {
+   "q": "Đường chạy đà của bãi ném lựu đạn rộng và dài bao nhiêu?",
+   "options": [
+    "Rộng 4m, dài 25-30m",
+    "Rộng 4m, dài 15-20m",
+    "Rộng 10m, dài 15-20m",
+    "Rộng 2m, dài 10m"
+   ],
+   "answer": "B"
+  },
+  {
+   "q": "Số quả ném trong thi ném lựu đạn là bao nhiêu?",
+   "options": [
+    "Ném thử 1 quả, ném tính điểm 5 quả",
+    "Không ném thử, ném tính điểm 3 quả",
+    "Ném thử 1 quả, ném tính điểm 3 quả",
+    "Ném thử 3 quả, ném tính điểm 3 quả"
+   ],
+   "answer": "C"
+  },
+  {
+   "q": "Thời gian ném lựu đạn của mỗi vận động viên là bao lâu?",
+   "options": [
+    "10 phút, kể cả ném thử",
+    "5 phút, kể cả ném thử",
+    "5 phút, không kể ném thử",
+    "3 phút, kể cả ném thử"
+   ],
+   "answer": "B"
+  },
+  {
+   "q": "Thành tích ném lựu đạn được lấy như thế nào?",
+   "options": [
+    "Tổng cự ly của 3 lần ném",
+    "Trung bình của 3 lần ném",
+    "Lần ném cuối cùng",
+    "Lần ném xa nhất trong 3 quả tính điểm"
+   ],
+   "answer": "D"
+  },
+  {
+   "q": "Vận động viên chạy vũ trang phải có mặt ở vị trí tập kết trước giờ thi của mình bao lâu?",
+   "options": [
+    "30 phút",
+    "20 phút",
+    "45 phút",
+    "10 phút"
+   ],
+   "answer": "B"
+  },
+  {
+   "q": "Mỗi đợt xuất phát chạy vũ trang không quá bao nhiêu người?",
+   "options": [
+    "20",
+    "10",
+    "30",
+    "15"
+   ],
+   "answer": "A"
+  },
+  {
+   "q": "Đường chạy đà ném lựu đạn rộng bao nhiêu?",
+   "options": [
+    "10m",
+    "12cm",
+    "15-20m",
+    "4m"
+   ],
+   "answer": "D"
+  },
+  {
+   "q": "Đường chạy đà ném lựu đạn dài bao nhiêu?",
+   "options": [
+    "12cm",
+    "10m",
+    "4m",
+    "15-20m"
+   ],
+   "answer": "D"
+  },
+  {
+   "q": "Cán gỗ của lựu đạn thi đấu dài bao nhiêu?",
+   "options": [
+    "12cm",
+    "15-20m",
+    "4m",
+    "10m"
+   ],
+   "answer": "A"
+  },
+  {
+   "q": "Tư thế ném lựu đạn trong thi đấu quy định thế nào?",
+   "options": [
+    "Cầm súng không giương lê, đứng ném hoặc chạy lấy đà",
+    "Không cầm súng, chạy lấy đà",
+    "Cầm súng có giương lê, đứng ném tại chỗ",
+    "Đeo súng sau lưng, quỳ ném"
+   ],
+   "answer": "A"
+  },
+  {
+   "q": "Khi xuất phát chạy vũ trang, vận động viên phải chú ý điều gì?",
+   "options": [
+    "Tay được chạm vạch nhưng chân thì không",
+    "Tay và chân không được chạm vạch xuất phát",
+    "Chân được chạm vạch nhưng tay thì không",
+    "Được đứng trước vạch một bước"
+   ],
+   "answer": "B"
+  },
+  {
+   "q": "Khi về đích, bộ phận nào chạm mặt phẳng đích được tính?",
+   "options": [
+    "Bàn chân trước",
+    "Bất kỳ bộ phận nào, kể cả tay",
+    "Đầu hoặc cổ",
+    "Thân người, không tính đầu, cổ, tay và chân"
+   ],
+   "answer": "D"
+  },
+  {
+   "q": "Trong thi bắn súng, đạn chạm vạch được tính như thế nào?",
+   "options": [
+    "Không tính điểm",
+    "Được bắn lại",
+    "Tính điểm vòng ngoài",
+    "Tính điểm vòng trong"
+   ],
+   "answer": "D"
+  },
+  {
+   "q": "Vận động viên nổ súng trước khi có lệnh bắn của trọng tài bị xử lý thế nào?",
+   "options": [
+    "Bị cảnh cáo và không tính viên đạn đó",
+    "Bị trừ 2 điểm trên bia",
+    "Được bù thêm một viên khác",
+    "Bị tước quyền thi đấu môn bắn súng"
+   ],
+   "answer": "D"
+  },
+  {
+   "q": "Nổ súng sau khi có lệnh thôi bắn bị xử lý thế nào?",
+   "options": [
+    "Cảnh cáo, không tính viên đạn đó và trừ thêm 2 điểm trên bia",
+    "Chỉ nhắc nhở",
+    "Vẫn tính viên đạn đó nhưng trừ 2 điểm",
+    "Tước quyền thi đấu môn bắn súng"
+   ],
+   "answer": "A"
+  },
+  {
+   "q": "Bắn nhầm bia mà trọng tài xác định được thì xử lý thế nào?",
+   "options": [
+    "Vẫn tính điểm cho người bắn nhầm nhưng trừ 2 điểm trên bia",
+    "Không tính viên đạn đó",
+    "Người bắn nhầm bị tước quyền thi đấu",
+    "Tính điểm cho chủ bia bị bắn nhầm"
+   ],
+   "answer": "A"
+  },
+  {
+   "q": "Khi đã có lệnh ném, lựu đạn do sơ ý rơi ngoài vạch giới hạn thì xử lý thế nào?",
+   "options": [
+    "Không tính là đã ném",
+    "Coi như đã ném quả đó",
+    "Bị tước quyền thi đấu",
+    "Được ném lại quả đó"
+   ],
+   "answer": "B"
+  },
+  {
+   "q": "Về đích thiếu số áo hoặc thiếu thắt lưng thì mỗi lỗi bị cộng bao nhiêu giây?",
+   "options": [
+    "15 giây",
+    "10 giây",
+    "30 giây",
+    "5 giây"
+   ],
+   "answer": "B"
+  },
+  {
+   "q": "Trường hợp nào sau đây bị xóa bỏ thành tích chạy vũ trang?",
+   "options": [
+    "Về đích thiếu số áo",
+    "Về đích thiếu súng",
+    "Vượt đối thủ từ phía bên phải",
+    "Về đích thiếu thắt lưng"
+   ],
+   "answer": "B"
+  },
+  {
+   "q": "Khi đang chạy muốn vượt đối thủ, thông thường vận động viên phải vượt về phía nào?",
+   "options": [
+    "Bên nào cũng được, kể cả chen vào",
+    "Không được phép vượt",
+    "Bên phải",
+    "Bên trái"
+   ],
+   "answer": "C"
+  },
+  {
+   "q": "Vận động viên tự động ném lựu đạn trước khi có lệnh của trọng tài thì bị xử lý thế nào?",
+   "options": [
+    "Bị cảnh cáo, không tính thành tích viên đạn và trừ 2 điểm trên bia",
+    "Vẫn được tính điểm viên đạn nhưng bị trừ 2 điểm trên bia",
+    "Coi như đã thực hiện lượt đó",
+    "Bị tước quyền thi đấu môn đó"
+   ],
+   "answer": "D"
+  },
+  {
+   "q": "Súng bị cướp cò sau khi đã có lệnh bắn thì xử lý thế nào?",
+   "options": [
+    "Vẫn được tính điểm viên đạn nhưng bị trừ 2 điểm trên bia",
+    "Bị cảnh cáo, không tính thành tích viên đạn và trừ 2 điểm trên bia",
+    "Bị tước quyền thi đấu môn đó",
+    "Coi như đã thực hiện lượt đó"
+   ],
+   "answer": "D"
+  },
+  {
+   "q": "Lựu đạn ném rơi trúng vạch hành lang thì tính thế nào?",
+   "options": [
+    "Được ném lại",
+    "Không được tính thành tích",
+    "Vẫn được tính thành tích",
+    "Bị trừ 1 điểm"
+   ],
+   "answer": "C"
+  },
+  {
+   "q": "Đạn không nổ khi thi bắn súng thì xử lý thế nào?",
+   "options": [
+    "Được bù thêm",
+    "Bị trừ 2 điểm",
+    "Bị cảnh cáo",
+    "Tính là đã bắn"
+   ],
+   "answer": "A"
+  },
+  {
+   "q": "Hai điểm chạm trên một bia không phân biệt được của ai thì xử lý thế nào?",
+   "options": [
+    "Chỉ chủ bia được nhận điểm cao",
+    "Cả hai nhận điểm chạm thấp nhất",
+    "Cả hai bị hủy kết quả môn bắn",
+    "Cả hai nhận điểm chạm cao nhất hoặc cả hai bắn lại"
+   ],
+   "answer": "D"
+  },
+  {
+   "q": "Súng bị hỏng khi đang thi bắn thì vận động viên phải làm gì?",
+   "options": [
+    "Báo cáo trọng tài, được phép mới ra ngoài sửa hoặc đổi súng",
+    "Tự ra ngoài đổi súng ngay",
+    "Tự sửa tại tuyến bắn rồi bắn tiếp",
+    "Mượn súng người bên cạnh"
+   ],
+   "answer": "A"
+  },
+  {
+   "q": "Nhờ người mang vũ khí hoặc dìu đỡ trước khi về đích thì bị xử lý thế nào?",
+   "options": [
+    "Bị cộng 10 giây",
+    "Bị trừ 2 điểm",
+    "Bị nhắc nhở",
+    "Bị xóa bỏ thành tích"
+   ],
+   "answer": "D"
+  },
+  {
+   "q": "Chạy không hết đường quy định thì bị xử lý thế nào?",
+   "options": [
+    "Bị xóa bỏ thành tích",
+    "Bị trừ 3 điểm mỗi giây",
+    "Được chạy lại",
+    "Bị cộng 10 giây"
+   ],
+   "answer": "A"
+  },
+  {
+   "q": "Điểm trên bia đạt 30 được quy ra bao nhiêu điểm xếp hạng?",
+   "options": [
+    "800",
+    "300",
+    "1000",
+    "900"
+   ],
+   "answer": "C"
+  },
+  {
+   "q": "Đạt 25 điểm trên bia được quy ra bao nhiêu điểm xếp hạng?",
+   "options": [
+    "630",
+    "560",
+    "710",
+    "500"
+   ],
+   "answer": "B"
+  },
+  {
+   "q": "Ném lựu đạn đạt bao nhiêu mét thì được 1000 điểm?",
+   "options": [
+    "Nam 55m, nữ 40m",
+    "Nam 60m, nữ 45m",
+    "Nam 50m, nữ 35m",
+    "Nam 60m, nữ 40m"
+   ],
+   "answer": "D"
+  },
+  {
+   "q": "Thời gian chạy vũ trang đạt 1000 điểm của nam và nữ là bao nhiêu?",
+   "options": [
+    "Nam 11 phút, nữ 5 phút",
+    "Nam 12 phút, nữ 6 phút",
+    "Nam 10 phút, nữ 5 phút 30 giây",
+    "Nam 10 phút, nữ 6 phút 30 giây"
+   ],
+   "answer": "C"
+  },
+  {
+   "q": "Trong chạy vũ trang, mỗi giây nhanh hơn hoặc chậm hơn chuẩn 1000 điểm được tính thế nào?",
+   "options": [
+    "Nhanh hơn 1 giây được cộng 5 điểm, chậm hơn 1 giây bị trừ 3 điểm",
+    "Nhanh hơn 1 giây được cộng 3 điểm, chậm hơn 1 giây bị trừ 5 điểm",
+    "Nhanh hoặc chậm 1 giây đều tính 5 điểm",
+    "Nhanh hoặc chậm 1 giây đều tính 1 điểm"
+   ],
+   "answer": "A"
+  },
+  {
+   "q": "Ném lựu đạn nam: so với mốc 60m, điểm được cộng và trừ thế nào?",
+   "options": [
+    "Xa hơn cứ 4cm được 1 điểm, kém hơn cứ 5cm trừ 1 điểm",
+    "Xa hơn cứ 5cm được 1 điểm, kém hơn cứ 5cm trừ 1 điểm",
+    "Xa hơn cứ 5cm được 1 điểm, kém hơn cứ 4cm trừ 1 điểm",
+    "Xa hơn cứ 4cm được 1 điểm, kém hơn cứ 4cm trừ 1 điểm"
+   ],
+   "answer": "A"
+  },
+  {
+   "q": "Nam ném lựu đạn đạt 60,40m thì được bao nhiêu điểm?",
+   "options": [
+    "960",
+    "1010",
+    "990",
+    "980"
+   ],
+   "answer": "B"
+  },
+  {
+   "q": "Nam ném lựu đạn đạt 59,50m thì được bao nhiêu điểm?",
+   "options": [
+    "960",
+    "980",
+    "1010",
+    "990"
+   ],
+   "answer": "D"
+  },
+  {
+   "q": "Nữ ném lựu đạn đạt 39m thì được bao nhiêu điểm?",
+   "options": [
+    "960",
+    "980",
+    "990",
+    "1010"
+   ],
+   "answer": "B"
+  },
+  {
+   "q": "Nữ ném lựu đạn đạt 38m thì được bao nhiêu điểm?",
+   "options": [
+    "980",
+    "1010",
+    "960",
+    "990"
+   ],
+   "answer": "C"
+  },
+  {
+   "q": "Nam chạy vũ trang hết 9 phút 50 giây thì được bao nhiêu điểm?",
+   "options": [
+    "970",
+    "940",
+    "1030",
+    "1050"
+   ],
+   "answer": "D"
+  },
+  {
+   "q": "Nam chạy vũ trang hết 10 phút 10 giây thì được bao nhiêu điểm?",
+   "options": [
+    "1030",
+    "970",
+    "940",
+    "1050"
+   ],
+   "answer": "B"
+  },
+  {
+   "q": "Nam chạy vũ trang hết 10 phút 20 giây thì được bao nhiêu điểm?",
+   "options": [
+    "970",
+    "1030",
+    "1050",
+    "940"
+   ],
+   "answer": "D"
+  },
+  {
+   "q": "Nữ chạy vũ trang hết 5 phút 24 giây thì được bao nhiêu điểm?",
+   "options": [
+    "1050",
+    "1030",
+    "940",
+    "970"
+   ],
+   "answer": "B"
+  },
+  {
+   "q": "Đạt 29 điểm trên bia được quy ra bao nhiêu điểm xếp hạng?",
+   "options": [
+    "710",
+    "630",
+    "800",
+    "900"
+   ],
+   "answer": "D"
+  },
+  {
+   "q": "Đạt 28 điểm trên bia được quy ra bao nhiêu điểm xếp hạng?",
+   "options": [
+    "710",
+    "800",
+    "900",
+    "630"
+   ],
+   "answer": "B"
+  },
+  {
+   "q": "Đạt 27 điểm trên bia được quy ra bao nhiêu điểm xếp hạng?",
+   "options": [
+    "800",
+    "900",
+    "630",
+    "710"
+   ],
+   "answer": "D"
+  },
+  {
+   "q": "Đạt 26 điểm trên bia được quy ra bao nhiêu điểm xếp hạng?",
+   "options": [
+    "630",
+    "900",
+    "710",
+    "800"
+   ],
+   "answer": "A"
+  },
+  {
+   "q": "Hai vận động viên bằng điểm môn bắn súng thì so sánh thế nào?",
+   "options": [
+    "Bắn thêm 3 viên phụ",
+    "Ai có nhiều vòng 10, 9, 8 hơn xếp trên",
+    "Ai bắn xong trước xếp trên",
+    "Ai có viên đầu cao hơn xếp trên"
+   ],
+   "answer": "B"
+  },
+  {
+   "q": "Hai vận động viên bằng điểm môn chạy vũ trang thì ai xếp trên?",
+   "options": [
+    "Người có điểm bắn súng cao hơn",
+    "Người xuất phát sau",
+    "Người có thời gian chạy ít hơn",
+    "Người ít tuổi hơn"
+   ],
+   "answer": "C"
+  },
+  {
+   "q": "Điểm đồng đội từng môn bằng nhau thì xét gì?",
+   "options": [
+    "Số vận động viên xếp thứ hạng toàn năng cao hơn",
+    "Số thứ tự bốc thăm",
+    "Thành tích chạy tốt nhất",
+    "Đội nữ xếp hạng cao hơn"
+   ],
+   "answer": "A"
+  }
+ ]
+}</script>
+<script>
+const d = JSON.parse(document.getElementById('quiz').textContent);
+const e = s => String(s).replace(/[&<>]/g, c => ({'&':'&amp;','<':'&lt;','>':'&gt;'}[c]));
+document.getElementById('list').innerHTML = d.questions.map(q => {
+  const body = Array.isArray(q.items)
+    ? q.items.map((it, k) => `<div>${it.text ? String.fromCharCode(97 + k) + ') ' + e(it.text) + ' ' : ''}<b>${it.answer ? 'Đúng' : 'Sai'}</b></div>`).join('')
+    : q.options.map((o, j) => `<div${q.answer.includes(String.fromCharCode(65 + j)) ? ' class="ok"' : ''}>${String.fromCharCode(65 + j)}. ${e(o)}</div>`).join('');
+  return `<li>${e(q.q)}${body}${q.explain ? `<div><i>${e(q.explain)}</i></div>` : ''}</li>`;
+}).join('');
+</script>

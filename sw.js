@@ -1,5 +1,5 @@
 // PWA: có mạng thì luôn lấy bản mới và lưu lại; mất mạng (hoặc mạng quá chậm) thì dùng bản đã lưu.
-const CACHE = 'quiz-v4';
+const CACHE = 'quiz-v5';
 const SHELL = ['./', 'manifest.webmanifest', 'icons/icon-192.png', 'icons/icon-512.png', 'de/index.json', 'edit.js', 'tools/set_template.html', 'fonts/stix-two-math.woff2'];
 const WAIT = 2500; // ms chờ mạng trước khi dùng bản đã lưu
 
