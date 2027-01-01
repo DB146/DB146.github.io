@@ -1,6 +1,6 @@
 ---
 name: "quiz-builder"
-description: "Biến file đáp án / đề thi (PDF, docx, xlsx, txt, ảnh, nội dung dán) thành file HTML bộ đề và tạo pull request lên kho DB146.github.io. Dùng khi muốn tạo đề, quiz, bài luyện tập, hoặc hỏi về engine."
+description: "Biến file đáp án / đề thi (PDF, docx, xlsx, txt, ảnh, nội dung dán) thành file HTML bộ đề và tạo pull request lên kho DB146.github.io. Hỗ trợ cả đề tự luận (chỉ có đề, công thức LaTeX, một trang). Dùng khi muốn tạo đề, đề tự luận, quiz, bài luyện tập, hoặc hỏi về engine."
 ---
 
 # Quiz Builder
@@ -17,6 +17,8 @@ Repo `DB146/DB146.github.io` (public, trang https://db146.github.io/) gồm:
 `<repo>` là thư mục gốc của bản clone, `<skill>` là `<repo>/.claude/skills/quiz-builder`. Clone repo trước khi làm; nếu chưa có quyền, lấy repo bằng công cụ GitHub của bạn (ví dụ connector với `add_repo`, `access: push`).
 
 ## Quy trình khi nhận file đáp án
+
+Nguồn là đề **tự luận** (không có đáp án, để đọc và làm) thì theo mục "Đề tự luận" bên dưới, không theo các bước 2, 4, 5.
 
 1. **Đọc nguồn** bằng công cụ hợp với định dạng. Nguồn có nhiều đề thì tách mỗi đề một file.
 2. **Trích thành JSON** (schema bên dưới), lưu ở thư mục tạm. Với PDF đúng dạng thì dùng script, và xem từng dòng "BẤT THƯỜNG" / "LƯU Ý" nó in ra:
@@ -64,7 +66,7 @@ Mọi thay đổi trong repo (đề, engine, công cụ, skill) đi qua pull req
 
 ## Schema JSON
 
-Chỉ có **hai loại câu**: chọn đáp án và đúng/sai. Dạng khác (tự luận, điền khuyết) thì bỏ qua và báo người dùng câu nào đã bỏ. Ví dụ đầy đủ: `<skill>/assets/example.json`.
+Đề làm bài chỉ có **hai loại câu**: chọn đáp án và đúng/sai. Câu dạng khác (tự luận, điền khuyết) lẫn trong đề trắc nghiệm thì bỏ qua và báo người dùng câu nào đã bỏ; cả đề là tự luận thì xem "Đề tự luận". Ví dụ đầy đủ: `<skill>/assets/example.json`.
 
 ```json
 {
@@ -100,6 +102,11 @@ node build.mjs nguon.md --title "Tên đề" -o de.html
 python <repo>/tools/publish.py --subject "Tên môn" de.html
 ```
 
+- Mỗi dòng `## ` đặt ngay trước bài đầu tiên của chương. Nguồn thiếu tiêu đề chương thì không tự thêm: báo người dùng.
+- Giữ nguyên văn đề, không giải. Chỉ gom về đúng cấu trúc trên (mỗi ý trên một dòng, kể cả hệ `cases`).
+- `--title` là tên đề; `--subject` là tên môn, hỏi nếu không rõ.
+- Script in số bài, số ý và chữ cái các ý của từng bài: đối chiếu với nguồn. Mở trang ở bề rộng điện thoại để kiểm tra công thức.
+
 Sửa đề tự luận: lấy `questions` trong khối `#quiz` của file đề, ghi lại thành markdown, rồi dựng lại.
 
 ## Khi người dùng báo đáp án sai
@@ -113,6 +120,7 @@ Sửa đề tự luận: lấy `questions` trong khối `#quiz` của file đề
 
 Đọc và sửa trực tiếp `index.html` hiện tại; **không chép đè bằng bản engine khác** (sẽ mất tính năng). Giữ phong cách tối giản. Các hành vi người dùng đã chốt:
 
+- Đề tự luận chỉ là link mở trang, không tích chọn, không làm bài, không sửa trên web.
 - Mỗi lần hiện một câu. Câu hỏi và lựa chọn được trộn mỗi lần bắt đầu hoặc "Làm lại"; không thêm nút trộn.
 - Chế độ Ôn tập (hiện đáp án ngay): đúng thì sau 0,75 giây tự sang câu sau, sai thì đứng yên.
 - Dùng được hoàn toàn khi mất mạng; có mạng thì lấy bản mới. `sw.js` tự lưu mọi đề trong `de/index.json`, nên thêm hay sửa đề không phải đụng vào nó. Nếu engine cần thêm file tĩnh mới, thêm file đó vào `SHELL` trong `sw.js`.
