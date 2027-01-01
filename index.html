@@ -142,7 +142,7 @@ async function load() {
     const index = await (await get('de/index.json')).json();
     const got = await Promise.allSettled(index.sets.map(async e => {
       const d = parseSet(await (await get(e.file)).text());
-      return {title: d.title, questions: d.questions, subject: index.subjects[e.subject] || e.subject, file: e.file};
+      return {title: d.title, questions: d.questions, essay: d.format == 'essay-v1', subject: index.subjects[e.subject] || e.subject, file: e.file};
     }));
     remote = got.filter(g => g.status == 'fulfilled').map(g => g.value);
     if (remote.length < got.length) loadError = `Không tải được ${got.length - remote.length} đề. Tải lại trang để thử lại.`;
@@ -152,6 +152,9 @@ async function load() {
   await dom;
   restoreView(); // không có gì để khôi phục thì vẽ màn chọn đề
 }
+
+// đề tự luận (format essay-v1): chỉ để đọc, mở thẳng file đề, không làm bài hay sửa trên engine
+const quizSets = () => sets.filter(s => !s.essay);
 
 // ---- PWA: cài như ứng dụng, dùng được khi mất mạng (sw.js) ----
 let installEvent = null;
@@ -202,7 +205,7 @@ const wrongOf = (s, hist) => {
 // chưa tích đề nào thì lấy câu sai của mọi đề
 const wrongPicked = () => {
   const hist = loadHist(), chosen = sets.filter(s => pick.has(s.title));
-  return (chosen.length ? chosen : sets).flatMap(s => wrongOf(s, hist).map(q => ({q, set: s.title})));
+  return (chosen.length ? chosen : quizSets()).flatMap(s => wrongOf(s, hist).map(q => ({q, set: s.title})));
 };
 const syncWrong = () => {
   const b = app.querySelector('[data-act="bank"]'); if (!b) return;
@@ -250,7 +253,7 @@ function begin(list, k) {
 const groupOf = s => s.subject || 'Đề tự nạp';
 // ô của môn: tích khi mọi đề đã chọn, gạch ngang khi mới chọn một phần
 const syncGroups = () => app.querySelectorAll('[data-group]').forEach(box => {
-  const all = sets.filter(s => groupOf(s) == box.dataset.group), n = all.filter(s => pick.has(s.title)).length;
+  const all = quizSets().filter(s => groupOf(s) == box.dataset.group), n = all.filter(s => pick.has(s.title)).length;
   box.checked = n == all.length;
   box.indeterminate = n > 0 && n < all.length;
 });
@@ -263,7 +266,8 @@ ${loading ? '<p>Đang tải đề…</p>' : loadError ? `<p class="no">${loadErr
 ${sets.length || loading ? '' : '<p>Chưa có đề nào. Chọn file đề (.html) ở trên để thêm.</p>'}
 ${sets.map((s, i) => {
   const group = groupOf(s);
-  const head = i && groupOf(sets[i - 1]) == group ? '' : `<h2><label><input type="checkbox" data-group="${esc(group)}"> ${esc(group)}</label></h2>`;
+  const head = i && groupOf(sets[i - 1]) == group ? '' : `<h2><label>${quizSets().some(x => groupOf(x) == group) ? `<input type="checkbox" data-group="${esc(group)}"> ` : ''}${esc(group)}</label></h2>`;
+  if (s.essay) return `${head}<div class="set"><a href="${esc(BASE + s.file)}">${esc(s.title)}</a> (${s.questions.length} bài, tự luận)</div>`;
   const list = hist[s.title] || [], open = openHist.has(s.title);
   return `${head}<div class="set"><label><input type="checkbox" data-set="${i}" ${pick.has(s.title) ? 'checked' : ''}> ${esc(s.title)} (${s.questions.length} câu)${s.base ? ' <small title="Đã sửa cục bộ">·</small>' : ''}</label><button data-act="hist" data-i="${i}" aria-expanded="${open}" aria-label="Lịch sử làm bài" title="Lịch sử làm bài">${open ? '▼' : '▶'}</button></div>${open ? histHTML(s, i, list) : ''}`;
 }).join('')}
@@ -283,7 +287,7 @@ async function addFiles(files) {
     try {
       d = /\.json$/i.test(f.name) ? JSON.parse(t)
         : parseSet(t);
-      if (!d.title || !d.questions.length) throw 0;
+      if (!d.title || !d.questions.length || d.format == 'essay-v1') throw 0;
     } catch (e) { alert(f.name + ': không phải file đề hợp lệ'); continue }
     sets = sets.filter(s => s.title !== d.title);
     sets.push({title: d.title, questions: d.questions});
@@ -351,7 +355,7 @@ const shuffle = a => { for (let i = a.length - 1; i > 0; i--) { const j = Math.f
 app.addEventListener('click', e => {
   const b = e.target.closest('[data-act]'); if (!b) return;
   const a = b.dataset.act;
-  if (a == 'all') { sets.forEach(s => pick.add(s.title)); home(); }
+  if (a == 'all') { quizSets().forEach(s => pick.add(s.title)); home(); }
   else if (a == 'edit') {
     const titles = sets.filter(s => pick.has(s.title)).map(s => s.title);
     if (!titles.length) return alert('Chọn ít nhất một đề để sửa.');
@@ -411,7 +415,7 @@ app.addEventListener('change', e => {
   if (t.dataset.set !== undefined) { const s = sets[+t.dataset.set].title; t.checked ? pick.add(s) : pick.delete(s); syncGroups(); return syncWrong(); }
   if (t.dataset.group !== undefined) {
     sets.forEach((s, i) => {
-      if (groupOf(s) != t.dataset.group) return;
+      if (s.essay || groupOf(s) != t.dataset.group) return;
       t.checked ? pick.add(s.title) : pick.delete(s.title);
       app.querySelector(`[data-set="${i}"]`).checked = t.checked;
     });
