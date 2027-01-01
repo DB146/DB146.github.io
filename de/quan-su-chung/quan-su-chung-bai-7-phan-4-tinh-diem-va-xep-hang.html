@@ -1,0 +1,239 @@
+<!doctype html>
+<html lang="vi">
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width,initial-scale=1">
+<title>Quân sự chung - Bài 7 (Phần 4: Tính điểm và xếp hạng)</title>
+<style>
+:root{color-scheme:light dark}
+body{font:16px/1.6 system-ui,sans-serif;max-width:44em;margin:2em auto;padding:0 1em}
+li{margin:1em 0;white-space:pre-line}
+.ok{font-weight:bold}
+</style>
+<h1>Quân sự chung - Bài 7 (Phần 4: Tính điểm và xếp hạng)</h1>
+<ol id="list"></ol>
+<script type="application/json" id="quiz">{
+ "format": "quiz-v1",
+ "title": "Quân sự chung - Bài 7 (Phần 4: Tính điểm và xếp hạng)",
+ "questions": [
+  {
+   "q": "Điểm trên bia đạt 30 được quy ra bao nhiêu điểm xếp hạng?",
+   "options": [
+    "800",
+    "300",
+    "1000",
+    "900"
+   ],
+   "answer": "C"
+  },
+  {
+   "q": "Đạt 25 điểm trên bia được quy ra bao nhiêu điểm xếp hạng?",
+   "options": [
+    "630",
+    "560",
+    "710",
+    "500"
+   ],
+   "answer": "B"
+  },
+  {
+   "q": "Ném lựu đạn đạt bao nhiêu mét thì được 1000 điểm?",
+   "options": [
+    "Nam 55m, nữ 40m",
+    "Nam 60m, nữ 45m",
+    "Nam 50m, nữ 35m",
+    "Nam 60m, nữ 40m"
+   ],
+   "answer": "D"
+  },
+  {
+   "q": "Thời gian chạy vũ trang đạt 1000 điểm của nam và nữ là bao nhiêu?",
+   "options": [
+    "Nam 11 phút, nữ 5 phút",
+    "Nam 12 phút, nữ 6 phút",
+    "Nam 10 phút, nữ 5 phút 30 giây",
+    "Nam 10 phút, nữ 6 phút 30 giây"
+   ],
+   "answer": "C"
+  },
+  {
+   "q": "Trong chạy vũ trang, mỗi giây nhanh hơn hoặc chậm hơn chuẩn 1000 điểm được tính thế nào?",
+   "options": [
+    "Nhanh hơn 1 giây được cộng 5 điểm, chậm hơn 1 giây bị trừ 3 điểm",
+    "Nhanh hơn 1 giây được cộng 3 điểm, chậm hơn 1 giây bị trừ 5 điểm",
+    "Nhanh hoặc chậm 1 giây đều tính 5 điểm",
+    "Nhanh hoặc chậm 1 giây đều tính 1 điểm"
+   ],
+   "answer": "A"
+  },
+  {
+   "q": "Ném lựu đạn nam: so với mốc 60m, điểm được cộng và trừ thế nào?",
+   "options": [
+    "Xa hơn cứ 4cm được 1 điểm, kém hơn cứ 5cm trừ 1 điểm",
+    "Xa hơn cứ 5cm được 1 điểm, kém hơn cứ 5cm trừ 1 điểm",
+    "Xa hơn cứ 5cm được 1 điểm, kém hơn cứ 4cm trừ 1 điểm",
+    "Xa hơn cứ 4cm được 1 điểm, kém hơn cứ 4cm trừ 1 điểm"
+   ],
+   "answer": "A"
+  },
+  {
+   "q": "Nam ném lựu đạn đạt 60,40m thì được bao nhiêu điểm?",
+   "options": [
+    "960",
+    "1010",
+    "990",
+    "980"
+   ],
+   "answer": "B"
+  },
+  {
+   "q": "Nam ném lựu đạn đạt 59,50m thì được bao nhiêu điểm?",
+   "options": [
+    "960",
+    "980",
+    "1010",
+    "990"
+   ],
+   "answer": "D"
+  },
+  {
+   "q": "Nữ ném lựu đạn đạt 39m thì được bao nhiêu điểm?",
+   "options": [
+    "960",
+    "980",
+    "990",
+    "1010"
+   ],
+   "answer": "B"
+  },
+  {
+   "q": "Nữ ném lựu đạn đạt 38m thì được bao nhiêu điểm?",
+   "options": [
+    "980",
+    "1010",
+    "960",
+    "990"
+   ],
+   "answer": "C"
+  },
+  {
+   "q": "Nam chạy vũ trang hết 9 phút 50 giây thì được bao nhiêu điểm?",
+   "options": [
+    "970",
+    "940",
+    "1030",
+    "1050"
+   ],
+   "answer": "D"
+  },
+  {
+   "q": "Nam chạy vũ trang hết 10 phút 10 giây thì được bao nhiêu điểm?",
+   "options": [
+    "1030",
+    "970",
+    "940",
+    "1050"
+   ],
+   "answer": "B"
+  },
+  {
+   "q": "Nam chạy vũ trang hết 10 phút 20 giây thì được bao nhiêu điểm?",
+   "options": [
+    "970",
+    "1030",
+    "1050",
+    "940"
+   ],
+   "answer": "D"
+  },
+  {
+   "q": "Nữ chạy vũ trang hết 5 phút 24 giây thì được bao nhiêu điểm?",
+   "options": [
+    "1050",
+    "1030",
+    "940",
+    "970"
+   ],
+   "answer": "B"
+  },
+  {
+   "q": "Đạt 29 điểm trên bia được quy ra bao nhiêu điểm xếp hạng?",
+   "options": [
+    "710",
+    "630",
+    "800",
+    "900"
+   ],
+   "answer": "D"
+  },
+  {
+   "q": "Đạt 28 điểm trên bia được quy ra bao nhiêu điểm xếp hạng?",
+   "options": [
+    "710",
+    "800",
+    "900",
+    "630"
+   ],
+   "answer": "B"
+  },
+  {
+   "q": "Đạt 27 điểm trên bia được quy ra bao nhiêu điểm xếp hạng?",
+   "options": [
+    "800",
+    "900",
+    "630",
+    "710"
+   ],
+   "answer": "D"
+  },
+  {
+   "q": "Đạt 26 điểm trên bia được quy ra bao nhiêu điểm xếp hạng?",
+   "options": [
+    "630",
+    "900",
+    "710",
+    "800"
+   ],
+   "answer": "A"
+  },
+  {
+   "q": "Hai vận động viên bằng điểm môn bắn súng thì so sánh thế nào?",
+   "options": [
+    "Bắn thêm 3 viên phụ",
+    "Ai có nhiều vòng 10, 9, 8 hơn xếp trên",
+    "Ai bắn xong trước xếp trên",
+    "Ai có viên đầu cao hơn xếp trên"
+   ],
+   "answer": "B"
+  },
+  {
+   "q": "Hai vận động viên bằng điểm môn chạy vũ trang thì ai xếp trên?",
+   "options": [
+    "Người có điểm bắn súng cao hơn",
+    "Người xuất phát sau",
+    "Người có thời gian chạy ít hơn",
+    "Người ít tuổi hơn"
+   ],
+   "answer": "C"
+  },
+  {
+   "q": "Điểm đồng đội từng môn bằng nhau thì xét gì?",
+   "options": [
+    "Số vận động viên xếp thứ hạng toàn năng cao hơn",
+    "Số thứ tự bốc thăm",
+    "Thành tích chạy tốt nhất",
+    "Đội nữ xếp hạng cao hơn"
+   ],
+   "answer": "A"
+  }
+ ]
+}</script>
+<script>
+const d = JSON.parse(document.getElementById('quiz').textContent);
+const e = s => String(s).replace(/[&<>]/g, c => ({'&':'&amp;','<':'&lt;','>':'&gt;'}[c]));
+document.getElementById('list').innerHTML = d.questions.map(q => {
+  const body = Array.isArray(q.items)
+    ? q.items.map((it, k) => `<div>${it.text ? String.fromCharCode(97 + k) + ') ' + e(it.text) + ' ' : ''}<b>${it.answer ? 'Đúng' : 'Sai'}</b></div>`).join('')
+    : q.options.map((o, j) => `<div${q.answer.includes(String.fromCharCode(65 + j)) ? ' class="ok"' : ''}>${String.fromCharCode(65 + j)}. ${e(o)}</div>`).join('');
+  return `<li>${e(q.q)}${body}${q.explain ? `<div><i>${e(q.explain)}</i></div>` : ''}</li>`;
+}).join('');
+</script>

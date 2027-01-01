@@ -223,16 +223,58 @@
    "count": 68
   },
   {
-   "title": "Quân sự chung - Bài 3",
+   "title": "Quân sự chung - Bài 3 (Phần 1: Lịch sử và cơ quan)",
    "subject": "quan-su-chung",
-   "file": "de/quan-su-chung/quan-su-chung-bai-3.html",
-   "count": 97
+   "file": "de/quan-su-chung/quan-su-chung-bai-3-phan-1-lich-su-va-co-quan.html",
+   "count": 26
   },
   {
-   "title": "Quân sự chung - Bài 7",
+   "title": "Quân sự chung - Bài 3 (Phần 2: Quân khu)",
    "subject": "quan-su-chung",
-   "file": "de/quan-su-chung/quan-su-chung-bai-7.html",
-   "count": 60
+   "file": "de/quan-su-chung/quan-su-chung-bai-3-phan-2-quan-khu.html",
+   "count": 29
+  },
+  {
+   "title": "Quân sự chung - Bài 3 (Phần 3: Quân đoàn và binh chủng)",
+   "subject": "quan-su-chung",
+   "file": "de/quan-su-chung/quan-su-chung-bai-3-phan-3-quan-doan-va-binh-chung.html",
+   "count": 31
+  },
+  {
+   "title": "Quân sự chung - Bài 3 (Phần 4: Phòng không - Không quân)",
+   "subject": "quan-su-chung",
+   "file": "de/quan-su-chung/quan-su-chung-bai-3-phan-4-phong-khong-khong-quan.html",
+   "count": 16
+  },
+  {
+   "title": "Quân sự chung - Bài 3 (Phần 5: Hải quân và lực lượng khác)",
+   "subject": "quan-su-chung",
+   "file": "de/quan-su-chung/quan-su-chung-bai-3-phan-5-hai-quan-va-luc-luong-khac.html",
+   "count": 30
+  },
+  {
+   "title": "Quân sự chung - Bài 7 (Phần 1: Quy tắc chung và trách nhiệm)",
+   "subject": "quan-su-chung",
+   "file": "de/quan-su-chung/quan-su-chung-bai-7-phan-1-quy-tac-chung-va-trach-nhiem.html",
+   "count": 22
+  },
+  {
+   "title": "Quân sự chung - Bài 7 (Phần 2: Điều kiện các môn)",
+   "subject": "quan-su-chung",
+   "file": "de/quan-su-chung/quan-su-chung-bai-7-phan-2-dieu-kien-cac-mon.html",
+   "count": 19
+  },
+  {
+   "title": "Quân sự chung - Bài 7 (Phần 3: Vi phạm và xử phạt)",
+   "subject": "quan-su-chung",
+   "file": "de/quan-su-chung/quan-su-chung-bai-7-phan-3-vi-pham-va-xu-phat.html",
+   "count": 16
+  },
+  {
+   "title": "Quân sự chung - Bài 7 (Phần 4: Tính điểm và xếp hạng)",
+   "subject": "quan-su-chung",
+   "file": "de/quan-su-chung/quan-su-chung-bai-7-phan-4-tinh-diem-va-xep-hang.html",
+   "count": 21
   }
  ]
 }
