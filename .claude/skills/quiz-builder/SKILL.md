@@ -94,7 +94,7 @@ Mọi thay đổi trong repo (đề, engine, công cụ, skill) đi qua pull req
 
 Đề để đọc và làm tự luận, mặc định không đáp án: cả đề nằm trên một trang, công thức là MathML dựng sẵn (font `fonts/stix-two-math.woff2`). Engine chỉ hiện link mở trang, không cho tích chọn.
 
-Nguồn là markdown: `## Chương ...`, `### Bài n. Đề bài`, mỗi ý một dòng `a) ...`, công thức trong `$...$`.
+Nguồn là markdown: `# PHẦN ...` (nếu có), `## Chương ...`, `### Bài n. Đề bài` (hoặc `**Bài n. Đề bài**`), nhóm ý `1. ...` (nếu có), mỗi ý một dòng `a) ...`, công thức trong `$...$`.
 
 ```bash
 cp <repo>/tools/essay/{build.mjs,package.json} <thư mục tạm>/ && cd <thư mục tạm> && npm install
