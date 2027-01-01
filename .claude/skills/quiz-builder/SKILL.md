@@ -85,16 +85,16 @@ Mọi thay đổi trong repo (đề, engine, công cụ, skill) đi qua pull req
 ## Quy tắc trích xuất
 
 - **Giữ nguyên văn** câu hỏi và lựa chọn, kể cả lỗi chính tả và dấu vết lạ của nguồn. Chỉ bỏ số thứ tự câu và tiền tố `A.`/`B)`. Đừng viết lại lựa chọn kiểu "Cả B và C", "Tất cả đều đúng": engine dựa vào đó để không trộn.
-- **Không tự giải đề.** Thiếu đáp án hoặc thiếu nội dung câu thì dừng lại hỏi.
+- **Không tự giải đề** (trừ khi người dùng yêu cầu). Thiếu đáp án hoặc thiếu nội dung câu thì dừng lại hỏi.
 - Đáp án nguồn mâu thuẫn với nội dung: giữ theo nguồn và nêu rõ khi báo cáo.
 - Câu có hình, bảng, công thức mà HTML thuần không thể hiện: mô tả ngắn trong `q` và báo người dùng.
 - `explain` chỉ lấy từ nguồn, không tự soạn.
 
 ## Đề tự luận
 
-Đề chỉ có nội dung để đọc và làm tự luận (không đáp án): cả đề nằm trên một trang, công thức là MathML dựng sẵn (font `fonts/stix-two-math.woff2`). Engine chỉ hiện link mở trang, không cho tích chọn.
+Đề để đọc và làm tự luận, mặc định không đáp án: cả đề nằm trên một trang, công thức là MathML dựng sẵn (font `fonts/stix-two-math.woff2`). Engine chỉ hiện link mở trang, không cho tích chọn.
 
-Nguồn là markdown: `## Chương ...`, `### Bài n. Đề bài`, mỗi ý một dòng `a) ...`, công thức trong `$...$`.
+Nguồn là markdown: `# PHẦN ...` (nếu có), `## Chương ...`, `### Bài n. Đề bài` (hoặc `**Bài n. Đề bài**`), nhóm ý `1. ...` (nếu có), mỗi ý một dòng `a) ...`, công thức trong `$...$`.
 
 ```bash
 cp <repo>/tools/essay/{build.mjs,package.json} <thư mục tạm>/ && cd <thư mục tạm> && npm install
@@ -103,11 +103,13 @@ python <repo>/tools/publish.py --subject "Tên môn" de.html
 ```
 
 - Mỗi dòng `## ` đặt ngay trước bài đầu tiên của chương. Nguồn thiếu tiêu đề chương thì không tự thêm: báo người dùng.
-- Giữ nguyên văn đề, không giải. Chỉ gom về đúng cấu trúc trên (mỗi ý trên một dòng, kể cả hệ `cases`).
+- Giữ nguyên văn đề, không tự thêm lời giải. Chỉ gom về đúng cấu trúc trên (mỗi ý trên một dòng, kể cả hệ `cases`).
 - `--title` là tên đề; `--subject` là tên môn, hỏi nếu không rõ.
 - Script in số bài, số ý và chữ cái các ý của từng bài: đối chiếu với nguồn. Mở trang ở bề rộng điện thoại để kiểm tra công thức.
 
-Sửa đề tự luận: lấy `questions` trong khối `#quiz` của file đề, ghi lại thành markdown, rồi dựng lại.
+**Đáp án** (chỉ khi người dùng yêu cầu): viết sau dòng `# Đáp án`, mỗi bài `### Bài n` rồi các ý `a) ...`; script in phần này ở cuối trang và báo lỗi nếu thiếu ý. Nếu tự giải thì kiểm tra bằng tính toán (sympy/mpmath) và nói rõ với người dùng phần nào chưa kiểm được bằng máy.
+
+Sửa đề tự luận: lấy `questions` (gồm cả `answers`) trong khối `#quiz` của file đề, ghi lại thành markdown, rồi dựng lại.
 
 ## Khi người dùng báo đáp án sai
 
