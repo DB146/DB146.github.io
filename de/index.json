@@ -2,6 +2,7 @@
  "subjects": {
   "cong-tac-quoc-phong": "Công tác quốc phòng",
   "duong-loi-quoc-phong": "Đường lối quốc phòng",
+  "giai-tich-1": "Giải tích 1",
   "phap-luat-dai-cuong": "Pháp luật đại cương",
   "quan-su-chung": "Quân sự chung"
  },
@@ -107,6 +108,12 @@
    "subject": "duong-loi-quoc-phong",
    "file": "de/duong-loi-quoc-phong/duong-loi-quoc-phong-de-6.html",
    "count": 25
+  },
+  {
+   "title": "1/1/2027",
+   "subject": "giai-tich-1",
+   "file": "de/giai-tich-1/1-1-2027.html",
+   "count": 49
   },
   {
    "title": "Đề cuối kì",

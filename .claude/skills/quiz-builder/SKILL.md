@@ -88,6 +88,20 @@ Chỉ có **hai loại câu**: chọn đáp án và đúng/sai. Dạng khác (t�
 - Câu có hình, bảng, công thức mà HTML thuần không thể hiện: mô tả ngắn trong `q` và báo người dùng.
 - `explain` chỉ lấy từ nguồn, không tự soạn.
 
+## Đề tự luận
+
+Đề chỉ có nội dung để đọc và làm tự luận (không đáp án): cả đề nằm trên một trang, công thức là MathML dựng sẵn (font `fonts/stix-two-math.woff2`). Engine chỉ hiện link mở trang, không cho tích chọn.
+
+Nguồn là markdown: `## Chương ...`, `### Bài n. Đề bài`, mỗi ý một dòng `a) ...`, công thức trong `$...$`.
+
+```bash
+cp <repo>/tools/essay/{build.mjs,package.json} <thư mục tạm>/ && cd <thư mục tạm> && npm install
+node build.mjs nguon.md --title "Tên đề" -o de.html
+python <repo>/tools/publish.py --subject "Tên môn" de.html
+```
+
+Sửa đề tự luận: lấy `questions` trong khối `#quiz` của file đề, ghi lại thành markdown, rồi dựng lại.
+
 ## Khi người dùng báo đáp án sai
 
 1. So theo **nội dung đáp án, không theo chữ cái** (engine trộn lựa chọn).
