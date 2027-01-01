@@ -1,6 +1,7 @@
 {
  "subjects": {
   "cong-tac-quoc-phong": "Công tác quốc phòng",
+  "dai-so": "Đại số",
   "duong-loi-quoc-phong": "Đường lối quốc phòng",
   "giai-tich-1": "Giải tích 1",
   "phap-luat-dai-cuong": "Pháp luật đại cương",
@@ -111,6 +112,12 @@
   },
   {
    "title": "1/1/2027.1",
+   "subject": "dai-so",
+   "file": "de/dai-so/1-1-2027-1.html",
+   "count": 11
+  },
+  {
+   "title": "1/1/2027.1",
    "subject": "giai-tich-1",
    "file": "de/giai-tich-1/1-1-2027-1.html",
    "count": 49
@@ -119,7 +126,19 @@
    "title": "1/1/2027.2",
    "subject": "giai-tich-1",
    "file": "de/giai-tich-1/1-1-2027-2.html",
-   "count": 20
+   "count": 33
+  },
+  {
+   "title": "1/1/2027.3",
+   "subject": "giai-tich-1",
+   "file": "de/giai-tich-1/1-1-2027-3.html",
+   "count": 18
+  },
+  {
+   "title": "1/1/2027.4",
+   "subject": "giai-tich-1",
+   "file": "de/giai-tich-1/1-1-2027-4.html",
+   "count": 37
   },
   {
    "title": "Đề cuối kì",

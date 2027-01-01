@@ -1,0 +1,15 @@
+{
+  "name": "luyen-de",
+  "version": "1.0.0",
+  "type": "module",
+  "description": "Nền tảng luyện đề thi trắc nghiệm và tự luận đa môn học",
+  "main": "server.js",
+  "scripts": {
+    "dev": "node server.js",
+    "start": "node server.js",
+    "build": "echo 'No build required'"
+  },
+  "dependencies": {
+    "express": "^4.19.2"
+  }
+}
