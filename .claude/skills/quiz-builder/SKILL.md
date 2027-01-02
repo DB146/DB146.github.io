@@ -8,7 +8,6 @@ description: "Biến file đáp án / đề thi (PDF, docx, xlsx, txt, ảnh, n�
 Repo `DB146/DB146.github.io` (public, trang https://db146.github.io/) gồm:
 
 - `index.html`: engine làm bài, tự tải đề từ `de/`.
-- `edit.js`: trình sửa đề trên web (lưu trong trình duyệt, tải file, hoặc gửi commit lên pull request bằng token của người dùng). File đề nó sinh ra phải giống `tools/build_set.py`; đổi định dạng thì sửa cả hai.
 - `sw.js`, `manifest.webmanifest`, `icons/`: phần PWA (cài như ứng dụng, dùng được khi mất mạng).
 - `de/<ten-mon>/<ten-de>.html`: mỗi file một đề. `de/index.json` do `tools/publish.py` sinh ra, không sửa tay.
 - `tools/`: công cụ dựng và đăng đề.
@@ -39,7 +38,7 @@ Nguồn là đề **tự luận** (không có đáp án, để đọc và làm) 
 
 Mọi thay đổi trong repo (đề, engine, công cụ, skill) đi qua pull request vào `main`. **Không push thẳng lên `main`, không force push, không tự merge**: người dùng merge thì trang mới cập nhật. Nếu họ bảo đừng tạo pull request thì chỉ gửi file.
 
-**Đang có pull request mở thì commit vào pull request mới nhất, không tạo pull request mới.** Trình sửa đề trên web (`edit.js`) cũng làm vậy.
+**Đang có pull request mở thì commit vào pull request mới nhất, không tạo pull request mới.**
 
 1. Tìm pull request mở mới nhất vào `main` có nhánh nằm trong repo này (bỏ qua PR từ fork):
    ```bash
@@ -122,7 +121,7 @@ Sửa đề tự luận: lấy `questions` (gồm cả `answers`) trong khối `
 
 Đọc và sửa trực tiếp `index.html` hiện tại; **không chép đè bằng bản engine khác** (sẽ mất tính năng). Giữ phong cách tối giản. Các hành vi người dùng đã chốt:
 
-- Đề tự luận chỉ là link mở trang, không tích chọn, không làm bài, không sửa trên web.
+- Đề tự luận chỉ là link mở trang, không tích chọn, không làm bài.
 - Mỗi lần hiện một câu. Câu hỏi và lựa chọn được trộn mỗi lần bắt đầu hoặc "Làm lại"; không thêm nút trộn.
 - Chế độ Ôn tập (hiện đáp án ngay): đúng thì sau 0,75 giây tự sang câu sau, sai thì đứng yên.
 - Dùng được hoàn toàn khi mất mạng; có mạng thì lấy bản mới. `sw.js` tự lưu mọi đề trong `de/index.json`, nên thêm hay sửa đề không phải đụng vào nó. Nếu engine cần thêm file tĩnh mới, thêm file đó vào `SHELL` trong `sw.js`.

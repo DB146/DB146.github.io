@@ -14,7 +14,7 @@ Hai mẫu nguồn đều đọc được (tên chương cùng dòng hoặc ở d
   Sai. Lời giải thích...
 
 Phần câu hỏi tình huống / tự luận ("PHẦN THỨ HAI", "CÂU HỎI TÌNH HUỐNG") được bỏ qua có chủ đích:
-engine chỉ có hai loại câu (chọn 1 đáp án, đúng/sai). Script in số dòng đã bỏ để bạn biết.
+engine chỉ có hai loại câu (chọn đáp án, đúng/sai). Script in số dòng đã bỏ để bạn biết.
 Chân trang kiểu "... Trang 3/17" bị lọc.
 
 Tên chương trong PDF thường viết hoa toàn bộ nên script đổi về chữ thường (chỉ hoa chữ đầu);

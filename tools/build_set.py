@@ -77,7 +77,7 @@ def normalize(data):
         item = {"q": text}
         if q.get("options") and q.get("items"):
             errors.append(f"{tag}: chỉ được có 'options' hoặc 'items', không phải cả hai")
-        elif q.get("options"):                                   # chọn 1 đáp án
+        elif q.get("options"):                                   # chọn đáp án (một hoặc nhiều)
             opts = [clean_option(str(o), i) for i, o in enumerate(q["options"])]
             if len(opts) < 2 or len(opts) > 26 or any(not o for o in opts):
                 errors.append(f"{tag}: cần 2-26 lựa chọn, không được để trống")
@@ -103,7 +103,7 @@ def normalize(data):
         elif q.get("answer") is not None and strict_bool(q.get("answer")) is not None:   # đúng/sai một ý
             item["items"] = [{"text": "", "answer": strict_bool(q["answer"])}]
         else:
-            errors.append(f"{tag}: cần 'options' (chọn 1 đáp án), 'items' (đúng/sai nhiều ý) hoặc 'answer' true/false (đúng/sai một ý)")
+            errors.append(f"{tag}: cần 'options' (chọn đáp án), 'items' (đúng/sai nhiều ý) hoặc 'answer' true/false (đúng/sai một ý)")
         if q.get("explain"):
             item["explain"] = str(q["explain"]).strip()
         out.append(item)

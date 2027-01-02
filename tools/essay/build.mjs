@@ -1,7 +1,7 @@
 // Dựng file đề tự luận (chỉ có đề, cả đề trên một trang) từ markdown + LaTeX.
 //
 //   cd tools/essay && npm install --no-package-lock
-//   node build.mjs nguon.md --title "1/1/2027" -o /tmp/de.html
+//   node build.mjs nguon.md --title "Tên đề" -o /tmp/de.html
 //
 // Nguồn: "# PHẦN ..." (nếu có), "## Chương ...", "### Bài n. Đề bài" (hoặc "**Bài n. Đề bài**"),
 // nhóm ý "1. ..." (nếu có), mỗi ý một dòng "a) ...", công thức trong $...$.
@@ -75,6 +75,8 @@ h3{font-size:1em;font-weight:normal;margin:1.6em 0 .4em}
 ul{list-style:none;margin:0;padding:0}
 li{display:flex;gap:.6em;align-items:baseline;margin:.6em 0}
 li>div{flex:1;min-width:0;overflow-x:auto;overflow-y:hidden;padding:.25em 0}
+.disp{margin:.4em 0;overflow-x:auto}
+.sub{margin:.25em 0 0 .2em}
 math{font-family:"STIX Math Web","Cambria Math",math;font-size:1.1em}
 li math{math-style:normal}
 .tml-left{text-align:left;text-align:-webkit-left}

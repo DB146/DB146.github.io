@@ -11,449 +11,604 @@
 <link rel="apple-touch-icon" href="icons/icon-192.png">
 <meta name="theme-color" content="#ffffff" media="(prefers-color-scheme: light)">
 <meta name="theme-color" content="#121212" media="(prefers-color-scheme: dark)">
-</head>
 <style>
-:root{color-scheme:light dark}
-body{font:16px/1.6 system-ui,sans-serif;max-width:44em;margin:2em auto;padding:0 1em}
-header{position:sticky;top:0;background:Canvas;padding:.5em 0;border-bottom:1px solid gray}
-section{padding:1em 0;border-bottom:1px solid #8884}
-label{display:block}
-.q{font-weight:bold;white-space:pre-line}
-.set{display:flex;gap:.5em;align-items:flex-start;margin:.35em 0}.set label{flex:1;min-width:0}.set button{border:0;background:none;color:inherit;font:.75em/2.1 system-ui,sans-serif;padding:0 .8em;cursor:pointer}
-.hist{margin:.2em 0 .8em 1.5em;padding:.2em .8em;border-left:3px solid #8886}.hist>div{padding:.3em 0;border-bottom:1px solid #8884}.hist li{white-space:pre-line}
-.done{margin:.5em 0}
-.tf label{display:inline;margin-right:1em}
-.ok{color:green}.no{color:crimson}
-nav{display:flex;gap:.5em;align-items:center;margin:.5em 0}
-nav span{flex:1;text-align:center}
-h2{font-size:1.1em;margin:1em 0 .2em}
-.toc button{width:2.8em;margin:2px;padding:.2em 0}
-.edit textarea{display:block;width:100%;box-sizing:border-box;font:inherit}
-.row{display:flex;gap:.5em;align-items:center;margin:.4em 0}.row textarea{flex:1;min-width:0}
-.bar{display:flex;gap:.5em;align-items:center;margin:.5em 0}.bar span{flex:1;text-align:center}.bar input{width:4em}.bar select{flex:1;min-width:0;font:inherit}
-#token{width:100%;box-sizing:border-box}
-.toc .a{background:#8885}.toc .ok{background:#2a24;color:inherit}.toc .no{background:#d224;color:inherit}.toc .cur{outline:2px solid}
+:root { color-scheme: light dark; }
+body { font: 16px/1.6 system-ui, sans-serif; max-width: 44em; margin: 2em auto; padding: 0 1em; }
+header { position: sticky; top: 0; background: Canvas; padding: .5em 0; border-bottom: 1px solid gray; }
+section { padding: 1em 0; border-bottom: 1px solid #8884; }
+h2 { font-size: 1.1em; margin: 1em 0 .2em; }
+label { display: block; }
+nav { display: flex; gap: .5em; align-items: center; margin: .5em 0; }
+nav span { flex: 1; text-align: center; }
+
+/* Màn hình danh sách đề */
+.pick-all { display: flex; align-items: center; gap: .5rem; margin: 1.25rem 0 .6rem; padding-top: 1rem; border-top: 1px solid #8884; font-weight: 600; cursor: pointer; }
+.pick-all input[type="checkbox"] { width: 1.375rem; height: 1.375rem; margin: 0; flex-shrink: 0; cursor: pointer; }
+h2 label { display: flex; align-items: center; gap: .5rem; cursor: pointer; }
+h2 input[type="checkbox"], .set input[type="checkbox"] { width: 1rem; height: 1rem; margin: 0 .1875rem; flex-shrink: 0; cursor: pointer; }
+.set { display: flex; gap: .5rem; align-items: flex-start; margin: .35em 0; }
+.set label { flex: 1; min-width: 0; display: flex; align-items: flex-start; gap: .5rem; cursor: pointer; }
+.set input[type="checkbox"] { margin-top: .3rem; }
+.set button { border: 0; background: none; color: inherit; font: .75em/2.1 system-ui, sans-serif; padding: 0 .8em; cursor: pointer; }
+.hist { margin: .2em 0 .8em 1.5em; padding: .2em .8em; border-left: 3px solid #8886; }
+.hist > div { padding: .3em 0; border-bottom: 1px solid #8884; }
+.hist li { white-space: pre-line; }
+
+/* Màn hình làm bài */
+.q { font-weight: bold; white-space: pre-line; }
+.tf label { display: inline; margin-right: 1em; }
+.done { margin: .5em 0; }
+.ok { color: green; }
+.no { color: crimson; }
+
+/* Mục lục câu hỏi */
+.toc button { width: 2.8em; margin: 2px; padding: .2em 0; }
+.toc .a { background: #8885; }
+.toc .ok { background: #2a24; color: inherit; }
+.toc .no { background: #d224; color: inherit; }
+.toc .cur { outline: 2px solid; }
 </style>
+</head>
+<body>
 <div id="app"></div>
 <script>
-const $ = s => document.querySelector(s), app = $('#app');
-const esc = s => String(s).replace(/[&<>"]/g, c => ({'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;'}[c]));
-const read = (f, d) => { try { return JSON.parse(f()) } catch (e) { return d } };
-const norm = s => String(s).trim().toLowerCase().replace(/\s+/g, ' ');
-const L = j => String.fromCharCode(65 + j);
+// ---- Tiện ích chung ----
+const $ = s => document.querySelector(s);
+const app = $('#app');
+const esc = s => String(s).replace(/[&<>"]/g, c => ({'&': '&amp;', '<': '&lt;', '>': '&gt;', '"': '&quot;'}[c]));
+const readJSON = (fn, fallback) => { try { return JSON.parse(fn()); } catch { return fallback; } };
+const letterOf = j => String.fromCharCode(65 + j);
+const shuffle = a => {
+  for (let i = a.length - 1; i > 0; i--) {
+    const j = Math.floor(Math.random() * (i + 1));
+    [a[i], a[j]] = [a[j], a[i]];
+  }
+  return a;
+};
 
-// Đề lấy từ chính repo này (de/index.json). Mở file từ máy (file://) thì lấy qua trang đã đăng.
-const BASE = location.protocol == 'file:' ? 'https://db146.github.io/' : '';
-const stored = read(() => localStorage.getItem('quiz-sets') || '[]', []);
-const hidden = read(() => localStorage.getItem('quiz-hidden') || '[]', []);
-let sets = stored.slice(), remote = [], loading = true, loadError = '';
-let cur = 0, tocOpen = false, timer = 0, ed = null; // ed: đang sửa đề (edit.js)
-let pick = new Set(), mode = 'instant', qs = [], submitted = false, showSet = false;
-// kind: '' làm cả đề, 'retry' làm lại câu sai, 'bank' làm lại ý sai; logged: lượt này đã ghi vào lịch sử
-let kind = '', logged = false;
-const openHist = new Set(); // tên các đề đang mở lịch sử ở trang chủ
+// ---- Hằng số & trạng thái ứng dụng ----
+// Đề lấy từ chính repo này (de/index.json). Khi mở file trực tiếp (file://) thì lấy từ trang đã đăng.
+const BASE = location.protocol === 'file:' ? 'https://db146.github.io/' : '';
+const KEYS = { history: 'quiz-history', view: 'quiz-view' };
+const HISTORY_LIMIT = 50; // số lượt tối đa giữ lại cho mỗi đề
+const MODE_LABEL = { instant: 'Ôn tập', submit: 'Thi' };
+const KIND_LABEL = { retry: 'làm lại câu sai', bank: 'làm lại câu sai' };
 
-// ---- giữ nguyên màn hình khi tải lại trang ----
-// Trạng thái (đang làm bài, đang sửa đề, đề đã chọn, vị trí cuộn) lưu trong sessionStorage: riêng từng tab, mất khi đóng tab.
-const SNAP = 'quiz-view';
-const snap = read(() => sessionStorage.getItem(SNAP) || 'null', null); // đọc ngay từ đầu, trước khi màn hình đầu tiên ghi đè
-let snapReady = false, snapTimer = 0; // chỉ ghi sau khi đã khôi phục xong, kẻo ghi đè bản cũ bằng màn chọn đề trống
-try { history.scrollRestoration = 'manual' } catch (e) {}
-const persist = () => {
+let sets = [];
+let loading = true;
+let loadError = '';
+
+const pick = new Set();     // tên các đề đang được chọn
+const openHist = new Set(); // tên các đề đang mở lịch sử
+let mode = 'instant';       // 'instant' (Ôn tập) | 'submit' (Thi)
+let qs = [];                // danh sách câu hỏi của bài hiện tại
+let cur = 0;                // chỉ số câu đang xem
+let tocOpen = false;
+let submitted = false;
+let showSet = false;
+let kind = '';              // '' làm cả đề | 'retry' làm lại câu sai sau khi xong | 'bank' làm lại câu sai từ lịch sử
+let logged = false;         // lượt hiện tại đã ghi vào lịch sử chưa
+let timer = 0;
+
+// ---- Giữ nguyên màn hình khi tải lại trang (sessionStorage, riêng từng tab) ----
+const initialSnap = readJSON(() => sessionStorage.getItem(KEYS.view) || 'null', null);
+let snapReady = false;
+let snapTimer = 0;
+try { history.scrollRestoration = 'manual'; } catch {}
+
+function saveSession() {
   if (!snapReady) return;
   try {
-    const o = {pick: [...pick], mode, hist: [...openHist], y: scrollY};
-    if (qs.length) o.quiz = {cur, tocOpen, submitted, kind, logged, qs: qs.map(x => {
-      const s = sets.find(s => s.title == x.set), qi = s ? s.questions.indexOf(x.q) : -1;
-      // chỉ lưu vị trí câu trong đề; câu không còn nằm trong đề (hiếm) thì lưu nguyên câu
-      return {set: x.set, qi, t: x.q.q, sel: x.sel, ord: x.ord, done: x.done, ...(qi < 0 && {q: x.q})};
-    })};
-    if (ed) o.ed = {n: ed.n, from: ed.from, docs: ed.docs.map(d => ({title: d.title, i: d.i, dirty: d.dirty, ...(d.dirty && {qs: d.qs})}))};
-    sessionStorage.setItem(SNAP, JSON.stringify(o));
-  } catch (e) {}
-};
-const persistSoon = () => { clearTimeout(snapTimer); snapTimer = setTimeout(persist, 300) };
-// trạng thái làm bài còn khớp với câu hỏi hiện tại không (đề có thể đã đổi từ lần trước)
-const stateOk = x => {
+    const state = { pick: [...pick], mode, hist: [...openHist], y: scrollY };
+    if (qs.length) {
+      state.quiz = {
+        cur, tocOpen, submitted, kind, logged,
+        qs: qs.map(x => {
+          const s = sets.find(item => item.title === x.set);
+          const qi = s ? s.questions.indexOf(x.q) : -1;
+          // Chỉ lưu vị trí câu trong đề; câu không còn trong đề thì lưu kèm bản sao
+          return { set: x.set, qi, t: x.q.q, sel: x.sel, ord: x.ord, done: x.done, ...(qi < 0 && { q: x.q }) };
+        })
+      };
+    }
+    sessionStorage.setItem(KEYS.view, JSON.stringify(state));
+  } catch {}
+}
+
+function saveSessionSoon() {
+  clearTimeout(snapTimer);
+  snapTimer = setTimeout(saveSession, 300);
+}
+
+// Kiểm tra trạng thái làm bài còn khớp với cấu trúc câu hỏi hiện tại không
+function isStateValid(x) {
   const q = x.q;
-  if (Array.isArray(q.items)) return Array.isArray(x.sel) && x.sel.length == q.items.length && x.sel.every(v => v === null || typeof v == 'boolean');
+  if (Array.isArray(q.items)) {
+    return Array.isArray(x.sel) && x.sel.length === q.items.length && x.sel.every(v => v === null || typeof v === 'boolean');
+  }
   const n = q.options.length;
-  if (!Array.isArray(x.ord) || x.ord.length != n || new Set(x.ord).size != n || !x.ord.every(j => Number.isInteger(j) && j >= 0 && j < n)) return false;
+  if (!Array.isArray(x.ord) || x.ord.length !== n || new Set(x.ord).size !== n || !x.ord.every(j => Number.isInteger(j) && j >= 0 && j < n)) {
+    return false;
+  }
   return q.answer.length > 1 ? Array.isArray(x.sel) && x.sel.every(Number.isInteger) : x.sel === null || Number.isInteger(x.sel);
-};
-function restoreView() {
-  const o = snap;
+}
+
+function restoreSession() {
+  const o = initialSnap;
   snapReady = true;
-  if (!o || qs.length || ed) return redraw(); // không có gì để khôi phục, hoặc người dùng đã thao tác trong lúc tải
-  const find = t => sets.find(s => s.title == t);
-  (o.pick || []).forEach(t => find(t) && pick.add(t));
-  (o.hist || []).forEach(t => find(t) && openHist.add(t));
-  if (o.mode == 'instant' || o.mode == 'submit') mode = o.mode;
-  if (o.quiz) {
+  if (!o || qs.length) return redrawHome();
+  const findSet = title => sets.find(s => s.title === title && !s.essay);
+  (o.pick || []).forEach(title => findSet(title) && pick.add(title));
+  (o.hist || []).forEach(title => findSet(title) && openHist.add(title));
+  if (o.mode === 'instant' || o.mode === 'submit') mode = o.mode;
+  if (o.quiz && Array.isArray(o.quiz.qs)) {
     qs = o.quiz.qs.flatMap(r => {
-      const s = find(r.set), qq = s ? (s.questions[r.qi]?.q === r.t ? s.questions[r.qi] : s.questions.find(z => z.q === r.t)) || r.q : r.q;
-      if (!s || !qq) return [];
-      const x = {q: qq, set: r.set, sel: r.sel, ord: r.ord, done: !!r.done};
-      return [stateOk(x) ? x : {q: qq, set: r.set, ...fresh2(qq)}];
+      const s = findSet(r.set);
+      const q = s ? (s.questions[r.qi]?.q === r.t ? s.questions[r.qi] : s.questions.find(z => z.q === r.t)) || r.q : null;
+      if (!s || !q) return [];
+      const x = { q, set: r.set, sel: r.sel, ord: r.ord, done: !!r.done };
+      return [isStateValid(x) ? x : { q, set: r.set, ...createQuestionState(q) }];
     });
-    submitted = !!o.quiz.submitted; tocOpen = !!o.quiz.tocOpen;
-    kind = o.quiz.kind || ''; logged = !!o.quiz.logged;
+    submitted = !!o.quiz.submitted;
+    tocOpen = !!o.quiz.tocOpen;
+    kind = o.quiz.kind || '';
+    logged = !!o.quiz.logged;
     cur = Math.max(0, Math.min(qs.length - 1, o.quiz.cur | 0));
   }
-  if (o.ed) {
-    const docs = o.ed.docs.flatMap(d => {
-      const s = find(d.title); if (!s) return [];
-      const keep = d.dirty && Array.isArray(d.qs) && d.qs.length; // bản nháp chưa lưu thì giữ lại
-      const draft = keep ? d.qs : JSON.parse(JSON.stringify(s.questions));
-      return [{title: d.title, qs: draft, i: Math.max(0, Math.min(draft.length - 1, d.i | 0)), dirty: !!keep}];
-    });
-    if (docs.length) ed = {docs, n: Math.max(0, Math.min(docs.length - 1, o.ed.n | 0)), from: o.ed.from, msg: ''};
-  }
-  ed ? editor() : qs.length ? quiz() : home();
+  qs.length ? renderQuiz() : renderHome();
   requestAnimationFrame(() => scrollTo(0, o.y || 0));
 }
 
-const save = () => { try { localStorage.setItem('quiz-sets', JSON.stringify(sets.filter(s => !s.builtin)));
-    // giữ cả tên đã ẩn từ trước, để lần tải lỗi mạng không làm đề đã xóa hiện lại
-    const gone = new Set([...hidden, ...remote.map(r => r.title)].filter(t => !sets.some(s => s.title == t)));
-    hidden.splice(0, hidden.length, ...gone);
-    localStorage.setItem('quiz-hidden', JSON.stringify(hidden)) }
-  catch (e) { alert('Không lưu được đề vào trình duyệt; đề chỉ có hiệu lực trong lần mở này.') } };
-
-// ---- nạp đề ----
-const parseSet = html => JSON.parse(new DOMParser().parseFromString(html, 'text/html').getElementById('quiz').textContent);
-const get = async path => {
-  const r = await fetch(BASE + path, {cache: 'no-cache'});
+// ---- Nạp & quản lý danh sách đề ----
+const parseSetHTML = html => JSON.parse(new DOMParser().parseFromString(html, 'text/html').getElementById('quiz').textContent);
+const fetchFile = async path => {
+  const r = await fetch(BASE + path, { cache: 'no-cache' });
   if (!r.ok) throw new Error(r.status);
   return r;
 };
-// thứ tự: đề trong repo (theo môn), rồi đề tự nạp; đề tự nạp trùng tên thì thay bản trong repo
-const merge = () => {
-  const local = sets.filter(s => !s.builtin);
-  // bản trên máy trùng tên thì đứng đúng chỗ (và môn) của đề trong repo
-  const inRepo = remote.flatMap(r => {
-    const own = local.find(s => s.title == r.title);
-    if (own) return [Object.assign(own, {subject: r.subject, file: r.file})];
-    return hidden.includes(r.title) ? [] : [{...r, builtin: 1}];
-  });
-  sets = [...inRepo, ...local.filter(s => !inRepo.includes(s))];
-};
-async function load() {
-  // edit.js nằm sau script này: đợi trang parse xong rồi mới khôi phục (có thể phải mở lại trình sửa đề)
-  const dom = new Promise(r => document.readyState == 'loading' ? addEventListener('DOMContentLoaded', r, {once: true}) : r());
-  merge();
-  if (snap && (snap.quiz || snap.ed)) app.innerHTML = '<p>Đang khôi phục…</p>'; else home();
-  try {
-    const index = await (await get('de/index.json')).json();
-    const got = await Promise.allSettled(index.sets.map(async e => {
-      const d = parseSet(await (await get(e.file)).text());
-      return {title: d.title, questions: d.questions, essay: d.format == 'essay-v1', subject: index.subjects[e.subject] || e.subject, file: e.file};
-    }));
-    remote = got.filter(g => g.status == 'fulfilled').map(g => g.value);
-    if (remote.length < got.length) loadError = `Không tải được ${got.length - remote.length} đề. Tải lại trang để thử lại.`;
-  } catch (e) { loadError = 'Không tải được danh sách đề. Kiểm tra mạng rồi tải lại trang.' }
-  loading = false;
-  merge();
-  await dom;
-  restoreView(); // không có gì để khôi phục thì vẽ màn chọn đề
-}
-
-// đề tự luận (format essay-v1): chỉ để đọc, mở thẳng file đề, không làm bài hay sửa trên engine
+// Đề tự luận (format essay-v1): chỉ để đọc, mở thẳng file đề, không đưa vào bài làm
 const quizSets = () => sets.filter(s => !s.essay);
+const groupOf = s => s.subject || 'Khác';
+
+async function loadSets() {
+  if (initialSnap && initialSnap.quiz) app.innerHTML = '<p>Đang khôi phục…</p>';
+  else renderHome();
+  try {
+    const index = await (await fetchFile('de/index.json')).json();
+    const results = await Promise.allSettled(index.sets.map(async entry => {
+      const data = parseSetHTML(await (await fetchFile(entry.file)).text());
+      if (!data.title || !Array.isArray(data.questions)) throw new Error('Invalid set');
+      return {
+        title: data.title,
+        questions: data.questions,
+        essay: data.format === 'essay-v1',
+        subject: index.subjects[entry.subject] || entry.subject,
+        file: entry.file
+      };
+    }));
+    sets = results.filter(r => r.status === 'fulfilled').map(r => r.value);
+    if (sets.length < results.length) {
+      loadError = `Không tải được ${results.length - sets.length} đề. Tải lại trang để thử lại.`;
+    }
+  } catch {
+    loadError = 'Không tải được danh sách đề. Kiểm tra mạng rồi tải lại trang.';
+  }
+  loading = false;
+  restoreSession();
+}
 
 // ---- PWA: cài như ứng dụng, dùng được khi mất mạng (sw.js) ----
 let installEvent = null;
-const redraw = () => { if (!qs.length && !ed) home() }; // đang làm bài hoặc đang sửa thì không đổi màn hình
-if ('serviceWorker' in navigator && location.protocol != 'file:') {
+const redrawHome = () => { if (!qs.length) renderHome(); };
+if ('serviceWorker' in navigator && location.protocol !== 'file:') {
   navigator.serviceWorker.register('sw.js').catch(() => {});
 }
-addEventListener('beforeinstallprompt', e => { e.preventDefault(); installEvent = e; redraw() });
-addEventListener('appinstalled', () => { installEvent = null; redraw() });
-const pwaHTML = () => installEvent ? '<p><button data-act="install">Cài ứng dụng</button></p>' : '';
+addEventListener('beforeinstallprompt', e => { e.preventDefault(); installEvent = e; redrawHome(); });
+addEventListener('appinstalled', () => { installEvent = null; redrawHome(); });
+const renderPwaButton = () => installEvent ? '<p><button data-act="install">Cài ứng dụng</button></p>' : '';
 
-// ---- câu hỏi: hai loại ----
-// 'options' + answer "B": chọn 1 đáp án; answer "AC": phải chọn đủ mọi đáp án đúng.  'items' [{text, answer: true|false}]: đề bài + các ý đúng/sai.
+// ---- Câu hỏi: hai loại ----
+// 1) 'options' + answer "B" (chọn 1) hoặc "AC" (chọn nhiều đáp án đúng)
+// 2) 'items' [{text, answer: true|false}] (đúng/sai một hoặc nhiều ý)
 const isTF = x => Array.isArray(x.q.items);
-const keys = x => [...x.q.answer.toUpperCase()].map(c => c.charCodeAt(0) - 65);
+const answerKeys = x => [...x.q.answer.toUpperCase()].map(c => c.charCodeAt(0) - 65);
 const isMulti = x => !isTF(x) && x.q.answer.length > 1;
-// sel: mảng theo ý (đúng/sai), mảng chỉ số đã tích (nhiều đáp án), hoặc một chỉ số
-const fresh = q => Array.isArray(q.items) ? q.items.map(() => null) : q.answer.length > 1 ? [] : null;
-// Giữ nguyên thứ tự khi lựa chọn tham chiếu nhau ("Cả B và C", "Tất cả đều đúng") hoặc toàn số, vì trộn sẽ làm sai nghĩa.
-const REF = o => /(^|[\s,(])[A-F]([\s,.)]|$)/.test(o) || /đáp án|phương án|đều đúng|đều sai|tất cả|cả ba|cả bốn|nêu trên|\btrên[\s.]*$/i.test(o);
-const fixedOrder = q => q.options.some(REF) || q.options.every(o => /^[\d.,\s]+$/.test(o));
-const order = q => {
-  const o = q.options.map((_, j) => j);
-  if (!fixedOrder(q)) for (let i = o.length - 1; i > 0; i--) { const j = Math.floor(Math.random() * (i + 1)); [o[i], o[j]] = [o[j], o[i]]; }
-  return o;
+const emptySelection = q => Array.isArray(q.items) ? q.items.map(() => null) : q.answer.length > 1 ? [] : null;
+
+// Giữ nguyên thứ tự khi lựa chọn tham chiếu nhau ("Cả B và C", "Tất cả đều đúng") hoặc toàn số
+const REF_PATTERN = /(^|[\s,(])[A-F]([\s,.)]|$)|đáp án|phương án|đều đúng|đều sai|tất cả|cả ba|cả bốn|nêu trên|\btrên[\s.]*$/i;
+const hasFixedOrder = q => q.options.some(o => REF_PATTERN.test(o)) || q.options.every(o => /^[\d.,\s]+$/.test(o));
+const makeOptionOrder = q => {
+  const order = q.options.map((_, j) => j);
+  return hasFixedOrder(q) ? order : shuffle(order);
 };
-const fresh2 = q => ({sel: fresh(q), ord: Array.isArray(q.items) ? null : order(q), done: false});
-const itemShown = (x, k) => mode == 'instant' ? x.sel[k] !== null : submitted;
-// nhiều đáp án: chế độ "ngay" chỉ chấm sau khi bấm Xác nhận
-const answered = x => isTF(x) ? x.sel.every(v => v !== null) : isMulti(x) ? (mode == 'instant' ? x.done : x.sel.length > 0) : x.sel !== null;
-const shown = x => mode == 'instant' ? answered(x) : submitted;
-const right = x => isTF(x) ? x.q.items.every((it, k) => x.sel[k] === it.answer)
-  : isMulti(x) ? x.sel.length == keys(x).length && keys(x).every(j => x.sel.includes(j)) : x.sel === keys(x)[0];
+const createQuestionState = q => ({ sel: emptySelection(q), ord: Array.isArray(q.items) ? null : makeOptionOrder(q), done: false });
 
-// ---- lịch sử làm bài (lưu trong trình duyệt) ----
-const HIST = 'quiz-history', KEEP = 50; // KEEP: số lượt giữ lại cho mỗi đề
-const loadHist = () => read(() => localStorage.getItem(HIST) || '{}', {});
-const storeHist = v => { try { localStorage.setItem(HIST, JSON.stringify(v)) } catch (e) {} };
-// nhận ra câu theo nội dung, nên đổi thứ tự câu trong đề không làm lệch
-const qKey = q => JSON.stringify([q.q, q.options || q.items.map(it => it.text)]);
+const isItemShown = (x, k) => mode === 'instant' ? x.sel[k] !== null : submitted;
+// Nhiều đáp án ở chế độ Ôn tập: chỉ chấm sau khi bấm Xác nhận
+const isAnswered = x => isTF(x) ? x.sel.every(v => v !== null) : isMulti(x) ? (mode === 'instant' ? x.done : x.sel.length > 0) : x.sel !== null;
+const isShown = x => mode === 'instant' ? isAnswered(x) : submitted;
+const isCorrect = x => isTF(x)
+  ? x.q.items.every((it, k) => x.sel[k] === it.answer)
+  : isMulti(x)
+    ? x.sel.length === answerKeys(x).length && answerKeys(x).every(j => x.sel.includes(j))
+    : x.sel === answerKeys(x)[0];
+const isQuizFinished = () => mode === 'instant' ? qs.every(isAnswered) : submitted;
 
-// các câu sai ở lần làm gần nhất của một đề; câu nhiều ý sai một ý cũng là sai cả câu
-const wrongOf = (s, hist) => {
+// ---- Lịch sử làm bài (lưu trong localStorage) ----
+const loadHistory = () => readJSON(() => localStorage.getItem(KEYS.history) || '{}', {});
+const saveHistory = hist => { try { localStorage.setItem(KEYS.history, JSON.stringify(hist)); } catch {} };
+// Nhận diện câu theo nội dung để đổi thứ tự câu không làm lệch lịch sử
+const questionKey = q => JSON.stringify([q.q, q.options || q.items.map(it => it.text)]);
+
+// Các câu sai ở lần làm gần nhất của một đề; câu đúng/sai nhiều ý sai một ý cũng tính là sai cả câu
+function getWrongQuestions(s, hist) {
   const keys = new Set(hist[s.title]?.[0]?.keys);
   // delete trả về true đúng một lần: câu lặp lại trong đề chỉ lấy một lần
-  return s.questions.filter(q => keys.delete(qKey(q)));
-};
-// chưa tích đề nào thì lấy câu sai của mọi đề
-const wrongPicked = () => {
-  const hist = loadHist(), chosen = sets.filter(s => pick.has(s.title));
-  return (chosen.length ? chosen : quizSets()).flatMap(s => wrongOf(s, hist).map(q => ({q, set: s.title})));
-};
-const syncWrong = () => {
-  const b = app.querySelector('[data-act="bank"]'); if (!b) return;
-  const n = wrongPicked().length;
-  b.textContent = `Làm lại ý sai (${n})`;
-  b.disabled = !n;
-};
-
-const finished = () => mode == 'instant' ? qs.every(answered) : submitted;
-// làm xong thì ghi một lượt cho mỗi đề có mặt trong bài
-function finish() {
-  if (logged || !qs.length || !finished()) return;
-  logged = true;
-  const hist = loadHist(), titles = [...new Set(qs.map(x => x.set))], at = Date.now();
-  for (const t of titles) {
-    const mine = qs.filter(x => x.set == t), bad = mine.filter(x => !right(x));
-    // keys chỉ cần cho lần gần nhất, bỏ ở các lượt cũ cho đỡ tốn chỗ
-    const older = (hist[t] || []).slice(0, KEEP - 1).map(({keys, ...h}) => h);
-    hist[t] = [{at, mode, kind, mixed: titles.length, n: mine.length, c: mine.length - bad.length, wrong: bad.map(wrongText), keys: bad.map(x => qKey(x.q))}, ...older];
-  }
-  storeHist(hist);
+  return s.questions.filter(q => keys.delete(questionKey(q)));
 }
-// mô tả câu sai để xem lại trong lịch sử, kèm đáp án đúng
-const wrongText = x => {
+
+// Chưa chọn đề nào thì lấy câu sai gần nhất của tất cả đề trắc nghiệm
+function getWrongPicked() {
+  const hist = loadHistory();
+  const chosen = quizSets().filter(s => pick.has(s.title));
+  return (chosen.length ? chosen : quizSets()).flatMap(s => getWrongQuestions(s, hist).map(q => ({ q, set: s.title })));
+}
+
+function wrongSummaryText(x) {
   const q = x.q;
-  if (!isTF(x)) return `${q.q}\n→ Đáp án: ${keys(x).map(j => q.options[j]).join('; ')}`;
-  return [q.q, ...q.items.flatMap((it, k) => x.sel[k] === it.answer ? [] : [`→ ${it.text ? it.text + ': ' : 'Đáp án: '}${it.answer ? 'Đúng' : 'Sai'}`])].join('\n');
-};
-
-const KIND = {retry: 'làm lại câu sai', bank: 'làm lại ý sai'};
-function histHTML(s, i, list) {
-  if (!list.length) return '<div class="hist"><p>Chưa ghi nhận bài làm. Bài làm được ghi nhận khi làm hết đề (Ôn tập) hoặc nhấn Nộp bài (Thi).</p></div>';
-  return `<div class="hist">${list.map(h => {
-    const notes = [h.mode == 'submit' ? 'Thi' : 'Ôn tập', KIND[h.kind], h.mixed > 1 && `trộn ${h.mixed} đề`].filter(Boolean).join(' · ');
-    return `<div><b>${h.c}/${h.n}</b> (${Math.round(100 * h.c / h.n)}%) · ${esc(new Date(h.at).toLocaleString('vi-VN', {dateStyle: 'short', timeStyle: 'short'}))} <small>${esc(notes)}</small>
-${h.wrong.length ? `<details><summary>Câu sai (${h.wrong.length})</summary><ul>${h.wrong.map(w => `<li>${esc(w)}</li>`).join('')}</ul></details>` : ''}</div>`;
-  }).join('')}<p><button data-act="clearhist" data-i="${i}">Xóa lịch sử</button></p></div>`;
+  if (!isTF(x)) return `${q.q}\n→ Đáp án: ${answerKeys(x).map(j => q.options[j]).join('; ')}`;
+  return [
+    q.q,
+    ...q.items.flatMap((it, k) => x.sel[k] === it.answer ? [] : [`→ ${it.text ? it.text + ': ' : 'Đáp án: '}${it.answer ? 'Đúng' : 'Sai'}`])
+  ].join('\n');
 }
 
-function begin(list, k) {
-  qs = shuffle(list); kind = k; logged = false; submitted = false; cur = 0; tocOpen = false; go(0);
-}
-
-// ---- màn hình chọn đề ----
-const groupOf = s => s.subject || 'Đề tự nạp';
-// ô của môn: tích khi mọi đề đã chọn, gạch ngang khi mới chọn một phần
-const syncGroups = () => app.querySelectorAll('[data-group]').forEach(box => {
-  const all = quizSets().filter(s => groupOf(s) == box.dataset.group), n = all.filter(s => pick.has(s.title)).length;
-  box.checked = n == all.length;
-  box.indeterminate = n > 0 && n < all.length;
-});
-function home() {
-  qs = [];
-  const hist = loadHist();
-  app.innerHTML = `<h1>Bộ đề</h1>
-<p><input type="file" id="file" multiple accept=".html,.htm,.json"></p>
-${loading ? '<p>Đang tải đề…</p>' : loadError ? `<p class="no">${loadError}</p>` : ''}
-${sets.length || loading ? '' : '<p>Chưa có đề nào. Chọn file đề (.html) ở trên để thêm.</p>'}
-${sets.map((s, i) => {
-  const group = groupOf(s);
-  const head = i && groupOf(sets[i - 1]) == group ? '' : `<h2><label>${quizSets().some(x => groupOf(x) == group) ? `<input type="checkbox" data-group="${esc(group)}"> ` : ''}${esc(group)}</label></h2>`;
-  if (s.essay) return `${head}<div class="set"><a href="${esc(BASE + s.file)}">${esc(s.title)}</a> (${s.questions.length} bài, tự luận)</div>`;
-  const list = hist[s.title] || [], open = openHist.has(s.title);
-  return `${head}<div class="set"><label><input type="checkbox" data-set="${i}" ${pick.has(s.title) ? 'checked' : ''}> ${esc(s.title)} (${s.questions.length} câu)${s.base ? ' <small title="Đã sửa cục bộ">·</small>' : ''}</label><button data-act="hist" data-i="${i}" aria-expanded="${open}" aria-label="Lịch sử làm bài" title="Lịch sử làm bài">${open ? '▼' : '▶'}</button></div>${open ? histHTML(s, i, list) : ''}`;
-}).join('')}
-<p><button data-act="all">Chọn tất cả</button> <button data-act="edit">Sửa</button> <button data-act="del">Xóa</button></p>
-<p><label><input type="radio" name="mode" value="instant" ${mode == 'instant' ? 'checked' : ''}> Ôn tập</label>
-<label><input type="radio" name="mode" value="submit" ${mode == 'submit' ? 'checked' : ''}> Thi</label></p>
-<p><button data-act="start">Bắt đầu</button> <button data-act="bank">Làm lại ý sai</button></p>
-${pwaHTML()}`;
-  syncGroups();
-  syncWrong();
-}
-
-async function addFiles(files) {
-  for (const f of files) {
-    const t = await f.text();
-    let d;
-    try {
-      d = /\.json$/i.test(f.name) ? JSON.parse(t)
-        : parseSet(t);
-      if (!d.title || !d.questions.length || d.format == 'essay-v1') throw 0;
-    } catch (e) { alert(f.name + ': không phải file đề hợp lệ'); continue }
-    sets = sets.filter(s => s.title !== d.title);
-    sets.push({title: d.title, questions: d.questions});
+function recordHistory() {
+  if (logged || !qs.length || !isQuizFinished()) return;
+  logged = true;
+  const hist = loadHistory();
+  const titles = [...new Set(qs.map(x => x.set))];
+  const at = Date.now();
+  for (const title of titles) {
+    const mine = qs.filter(x => x.set === title);
+    const bad = mine.filter(x => !isCorrect(x));
+    // Chỉ giữ danh sách keys ở lượt gần nhất để tiết kiệm dung lượng
+    const older = (hist[title] || []).slice(0, HISTORY_LIMIT - 1).map(({ keys, ...entry }) => entry);
+    hist[title] = [{
+      at, mode, kind,
+      mixed: titles.length,
+      n: mine.length,
+      c: mine.length - bad.length,
+      wrong: bad.map(wrongSummaryText),
+      keys: bad.map(x => questionKey(x.q))
+    }, ...older];
   }
-  save(); home();
+  saveHistory(hist);
 }
 
-// ---- màn hình làm bài ----
-function qHTML(x, i) {
-  const q = x.q, s = shown(x);
-  let body, res = '';
+function renderHistory(i, list) {
+  if (!list.length) {
+    return '<div class="hist"><p>Chưa ghi nhận bài làm. Bài làm được ghi nhận khi hoàn thành đề (Ôn tập) hoặc nhấn Nộp bài (Thi).</p></div>';
+  }
+  const items = list.map(h => {
+    const notes = [MODE_LABEL[h.mode] || 'Ôn tập', KIND_LABEL[h.kind], h.mixed > 1 && `trộn ${h.mixed} đề`].filter(Boolean).join(' · ');
+    const time = new Date(h.at).toLocaleString('vi-VN', { dateStyle: 'short', timeStyle: 'short' });
+    const wrongBlock = h.wrong.length
+      ? `<details><summary>Câu sai (${h.wrong.length})</summary><ul>${h.wrong.map(w => `<li>${esc(w)}</li>`).join('')}</ul></details>`
+      : '';
+    return `<div><b>${h.c}/${h.n}</b> (${Math.round(100 * h.c / h.n)}%) · ${esc(time)} <small>${esc(notes)}</small>${wrongBlock}</div>`;
+  }).join('');
+  return `<div class="hist">${items}<p><button data-act="clearhist" data-i="${i}">Xóa lịch sử</button></p></div>`;
+}
+
+// ---- Màn hình chính (chọn đề) ----
+function updateSelectionCheckboxes() {
+  const allQuiz = quizSets();
+  app.querySelectorAll('[data-group]').forEach(box => {
+    const groupSets = allQuiz.filter(s => groupOf(s) === box.dataset.group);
+    const checkedCount = groupSets.filter(s => pick.has(s.title)).length;
+    box.checked = groupSets.length > 0 && checkedCount === groupSets.length;
+    box.indeterminate = checkedCount > 0 && checkedCount < groupSets.length;
+  });
+  const allBox = app.querySelector('[data-all]');
+  if (allBox) {
+    const checkedCount = allQuiz.filter(s => pick.has(s.title)).length;
+    allBox.checked = allQuiz.length > 0 && checkedCount === allQuiz.length;
+    allBox.indeterminate = checkedCount > 0 && checkedCount < allQuiz.length;
+    allBox.disabled = !allQuiz.length;
+  }
+}
+
+function updateWrongButton() {
+  const btn = app.querySelector('[data-act="bank"]');
+  if (!btn) return;
+  const n = getWrongPicked().length;
+  btn.textContent = `Làm lại câu sai (${n})`;
+  btn.disabled = !n;
+}
+
+function renderHome() {
+  qs = [];
+  const hist = loadHistory();
+  const indexed = sets.map((s, i) => ({ s, i }));
+  const essayItems = indexed.filter(item => item.s.essay);
+  const quizItems = indexed.filter(item => !item.s.essay);
+
+  const essayHTML = essayItems.map(({ s }, pos) => {
+    const group = groupOf(s);
+    const heading = pos && groupOf(essayItems[pos - 1].s) === group ? '' : `<h2>${esc(group)}</h2>`;
+    return `${heading}<div class="set"><a href="${esc(BASE + s.file)}">${esc(s.title)}</a> (${s.questions.length} bài, tự luận)</div>`;
+  }).join('');
+
+  const quizHTML = quizItems.map(({ s, i }, pos) => {
+    const group = groupOf(s);
+    const heading = pos && groupOf(quizItems[pos - 1].s) === group
+      ? ''
+      : `<h2><label><input type="checkbox" data-group="${esc(group)}">${esc(group)}</label></h2>`;
+    const list = hist[s.title] || [];
+    const open = openHist.has(s.title);
+    return `${heading}<div class="set"><label><input type="checkbox" data-set="${i}" ${pick.has(s.title) ? 'checked' : ''}><span>${esc(s.title)} (${s.questions.length} câu)</span></label><button data-act="hist" data-i="${i}" aria-expanded="${open}" aria-label="Lịch sử làm bài" title="Lịch sử làm bài">${open ? '▼' : '▶'}</button></div>${open ? renderHistory(i, list) : ''}`;
+  }).join('');
+
+  const selectAllHTML = quizItems.length
+    ? `<label class="pick-all"><input type="checkbox" data-all aria-label="Chọn tất cả hoặc hủy chọn tất cả đề"><span>Chọn tất cả</span></label>`
+    : '';
+
+  app.innerHTML = `<h1>Luyện đề</h1>
+${loading ? '<p>Đang tải đề…</p>' : loadError ? `<p class="no">${esc(loadError)}</p>` : ''}
+${sets.length || loading ? '' : '<p>Chưa có đề nào.</p>'}
+${essayHTML}
+${selectAllHTML}
+${quizHTML}
+<p><label><input type="radio" name="mode" value="instant" ${mode === 'instant' ? 'checked' : ''}> Ôn tập</label>
+<label><input type="radio" name="mode" value="submit" ${mode === 'submit' ? 'checked' : ''}> Thi</label></p>
+<p><button data-act="start">Bắt đầu</button> <button data-act="bank">Làm lại câu sai</button></p>
+${renderPwaButton()}`;
+  updateSelectionCheckboxes();
+  updateWrongButton();
+}
+
+// ---- Màn hình làm bài ----
+function beginQuiz(list, quizKind) {
+  qs = shuffle(list);
+  kind = quizKind;
+  logged = false;
+  submitted = false;
+  tocOpen = false;
+  goToQuestion(0);
+}
+
+function renderQuestion(x, i) {
+  const q = x.q;
+  const revealed = isShown(x);
+  let body = '';
+  let result = '';
+
   if (isTF(x)) {
     body = '<div class="tf">' + q.items.map((it, k) => {
-      const v = x.sel[k], sh = itemShown(x, k), ok = v === it.answer;
-      const lab = (val, t) => `<label class="${sh ? (it.answer === val ? 'ok' : v === val ? 'no' : '') : ''}"><input type="radio" name="q${i}_${k}" data-k="${k}" value="${val ? 1 : 0}" ${v === val ? 'checked' : ''} ${sh ? 'disabled' : ''}> ${t}</label>`;
-      return `<div>${it.text ? String.fromCharCode(97 + k) + ') ' + esc(it.text) + '<br>' : ''}${lab(true, 'Đúng')}${lab(false, 'Sai')}</div>`;
+      const val = x.sel[k];
+      const shown = isItemShown(x, k);
+      const radio = (expected, label) => {
+        const cls = shown ? (it.answer === expected ? 'ok' : val === expected ? 'no' : '') : '';
+        return `<label class="${cls}"><input type="radio" name="q${i}_${k}" data-k="${k}" value="${expected ? 1 : 0}" ${val === expected ? 'checked' : ''} ${shown ? 'disabled' : ''}> ${label}</label>`;
+      };
+      return `<div>${it.text ? `${String.fromCharCode(97 + k)}) ${esc(it.text)}<br>` : ''}${radio(true, 'Đúng')}${radio(false, 'Sai')}</div>`;
     }).join('') + '</div>';
-    if (s) {
-      const one = q.items.length == 1 && !q.items[0].text, n = q.items.filter((it, k) => x.sel[k] === it.answer).length;
-      res = `<div class="${right(x) ? 'ok' : 'no'}">${one ? (right(x) ? 'Đúng' : 'Sai — đáp án: ' + (q.items[0].answer ? 'Đúng' : 'Sai')) : `${right(x) ? 'Đúng' : 'Sai'} — đúng ${n}/${q.items.length} ý`}</div>`;
+    if (revealed) {
+      const single = q.items.length === 1 && !q.items[0].text;
+      const rightCount = q.items.filter((it, k) => x.sel[k] === it.answer).length;
+      const msg = single
+        ? (isCorrect(x) ? 'Đúng' : `Sai — đáp án: ${q.items[0].answer ? 'Đúng' : 'Sai'}`)
+        : `${isCorrect(x) ? 'Đúng' : 'Sai'} — đúng ${rightCount}/${q.items.length} ý`;
+      result = `<div class="${isCorrect(x) ? 'ok' : 'no'}">${msg}</div>`;
     }
   } else {
-    const multi = isMulti(x), k = keys(x), has = j => multi ? x.sel.includes(j) : x.sel === j;
-    const locked = s && mode == 'instant' || submitted;
-    body = (multi ? '<div><small>Chọn tất cả đáp án đúng</small></div>' : '') + x.ord.map((j, p) =>
-      `<label class="${s ? (k.includes(j) ? 'ok' : has(j) ? 'no' : '') : ''}"><input type="${multi ? 'checkbox' : 'radio'}" name="q${i}" value="${j}" ${has(j) ? 'checked' : ''} ${locked ? 'disabled' : ''}> ${L(p)}. ${esc(q.options[j])}</label>`).join('');
-    if (multi && mode == 'instant' && !x.done) body += `<p><button data-act="check" ${x.sel.length ? '' : 'disabled'}>Xác nhận</button></p>`;
-    if (s) res = `<div class="${right(x) ? 'ok' : 'no'}">${right(x) ? 'Đúng' : 'Sai — đáp án: ' + k.map(j => x.ord.indexOf(j)).sort().map(L).join(', ')}</div>`;
+    const multi = isMulti(x);
+    const keys = answerKeys(x);
+    const isPicked = j => multi ? x.sel.includes(j) : x.sel === j;
+    const locked = (revealed && mode === 'instant') || submitted;
+    body = (multi ? '<div><small>Chọn tất cả đáp án đúng</small></div>' : '') + x.ord.map((j, pos) => {
+      const cls = revealed ? (keys.includes(j) ? 'ok' : isPicked(j) ? 'no' : '') : '';
+      return `<label class="${cls}"><input type="${multi ? 'checkbox' : 'radio'}" name="q${i}" value="${j}" ${isPicked(j) ? 'checked' : ''} ${locked ? 'disabled' : ''}> ${letterOf(pos)}. ${esc(q.options[j])}</label>`;
+    }).join('');
+    if (multi && mode === 'instant' && !x.done) {
+      body += `<p><button data-act="check" ${x.sel.length ? '' : 'disabled'}>Xác nhận</button></p>`;
+    }
+    if (revealed) {
+      const correctLetters = keys.map(j => x.ord.indexOf(j)).sort((a, b) => a - b).map(letterOf).join(', ');
+      result = `<div class="${isCorrect(x) ? 'ok' : 'no'}">${isCorrect(x) ? 'Đúng' : `Sai — đáp án: ${correctLetters}`}</div>`;
+    }
   }
-  if (s && q.explain) res += `<div>${esc(q.explain)}</div>`;
-  return `<section data-i="${i}"><div class="q">${i + 1}. ${esc(q.q)}${showSet ? ` <small>[${esc(x.set)}]</small>` : ''}</div>${body}${res}</section>`;
+
+  if (revealed && q.explain) result += `<div>${esc(q.explain)}</div>`;
+  return `<section data-i="${i}"><div class="q">${i + 1}. ${esc(q.q)}${showSet ? ` <small>[${esc(x.set)}]</small>` : ''}</div>${body}${result}</section>`;
 }
 
-function quiz() {
+function updateStat() {
+  const n = qs.length;
+  const correctCount = qs.filter(x => isShown(x) && isCorrect(x)).length;
+  const answeredCount = qs.filter(isAnswered).length;
+  const el = $('#stat');
+  if (!el) return;
+  el.textContent = submitted
+    ? `Điểm: ${correctCount}/${n} (${Math.round(100 * correctCount / n)}%)`
+    : mode === 'instant'
+      ? `Đã làm ${answeredCount}/${n} · Đúng ${correctCount}`
+      : `Đã trả lời ${answeredCount}/${n}`;
+}
+
+function renderQuiz() {
   showSet = new Set(qs.map(x => x.set)).size > 1;
-  const n = qs.length, bad = finished() ? qs.filter(x => !right(x)).length : 0;
-  const done = !finished() ? '' : `<div class="done">Đã làm xong: đúng ${n - bad}/${n}. ${bad ? `<button data-act="retry">Làm lại câu sai (${bad})</button>` : 'Không có câu sai.'}</div>`;
-  app.innerHTML = `<header><button data-act="home">← Đề</button> <button data-act="reset">Làm lại</button> <button data-editq>Sửa</button>${mode == 'submit' && !submitted ? ' <button data-act="submit">Nộp bài</button>' : ''} <span id="stat"></span>
-${done}<nav><button data-act="prev" ${cur ? '' : 'disabled'}>‹ Trước</button><span>Câu ${cur + 1}/${n}</span><button data-act="toc">Mục lục</button><button data-act="next" ${cur < n - 1 ? '' : 'disabled'}>Sau ›</button></nav>
-${tocOpen ? `<div class="toc">${qs.map((x, i) => `<button data-act="go" data-i="${i}" class="${i == cur ? 'cur ' : ''}${shown(x) ? (right(x) ? 'ok' : 'no') : answered(x) ? 'a' : ''}">${i + 1}</button>`).join('')}</div>` : ''}</header>
-${qHTML(qs[cur], cur)}`;
-  stat();
+  const n = qs.length;
+  const done = isQuizFinished();
+  const wrongCount = done ? qs.filter(x => !isCorrect(x)).length : 0;
+  const doneBanner = !done
+    ? ''
+    : `<div class="done">Đã làm xong: đúng ${n - wrongCount}/${n}. ${wrongCount ? `<button data-act="retry">Làm lại câu sai (${wrongCount})</button>` : 'Không có câu sai.'}</div>`;
+  const tocHTML = tocOpen
+    ? `<div class="toc">${qs.map((x, i) => {
+        const cls = `${i === cur ? 'cur ' : ''}${isShown(x) ? (isCorrect(x) ? 'ok' : 'no') : isAnswered(x) ? 'a' : ''}`;
+        return `<button data-act="go" data-i="${i}" class="${cls}">${i + 1}</button>`;
+      }).join('')}</div>`
+    : '';
+
+  app.innerHTML = `<header>
+<button data-act="home">← Đề</button> <button data-act="reset">Làm lại</button>${mode === 'submit' && !submitted ? ' <button data-act="submit">Nộp bài</button>' : ''} <span id="stat"></span>
+${doneBanner}
+<nav><button data-act="prev" ${cur ? '' : 'disabled'}>‹ Trước</button><span>Câu ${cur + 1}/${n}</span><button data-act="toc">Mục lục</button><button data-act="next" ${cur < n - 1 ? '' : 'disabled'}>Sau ›</button></nav>
+${tocHTML}
+</header>
+${renderQuestion(qs[cur], cur)}`;
+  updateStat();
 }
 
-function go(i) { clearTimeout(timer); cur = Math.max(0, Math.min(qs.length - 1, i)); quiz(); scrollTo(0, 0); }
-
-// chế độ "ngay": đúng thì sau 0,75s sang câu sau, sai thì đứng yên để xem đáp án
-function advance(i, delay) {
+function goToQuestion(i) {
   clearTimeout(timer);
-  if (i >= qs.length - 1 || mode == 'instant' && !(answered(qs[i]) && right(qs[i]))) return;
-  timer = setTimeout(() => cur == i && go(i + 1), delay || 750);
+  cur = Math.max(0, Math.min(qs.length - 1, i));
+  renderQuiz();
+  scrollTo(0, 0);
 }
 
-function stat() {
-  const n = qs.length, c = qs.filter(x => shown(x) && right(x)).length;
-  $('#stat').textContent = submitted ? `Điểm: ${c}/${n} (${Math.round(100 * c / n)}%)`
-    : mode == 'instant' ? `Đã làm ${qs.filter(answered).length}/${n} · Đúng ${c}`
-    : `Đã trả lời ${qs.filter(answered).length}/${n}`;
+// Chế độ Ôn tập: đúng thì tự sang câu sau (0,75s), sai thì đứng yên để xem đáp án
+function scheduleAdvance(i, delay = 750) {
+  clearTimeout(timer);
+  if (i >= qs.length - 1 || (mode === 'instant' && !(isAnswered(qs[i]) && isCorrect(qs[i])))) return;
+  timer = setTimeout(() => { if (cur === i) goToQuestion(i + 1); }, delay);
 }
 
-
-const shuffle = a => { for (let i = a.length - 1; i > 0; i--) { const j = Math.floor(Math.random() * (i + 1)); [a[i], a[j]] = [a[j], a[i]]; } return a; };
-
-// ---- sự kiện ----
+// ---- Xử lý sự kiện ----
 app.addEventListener('click', e => {
-  const b = e.target.closest('[data-act]'); if (!b) return;
-  const a = b.dataset.act;
-  if (a == 'all') { quizSets().forEach(s => pick.add(s.title)); home(); }
-  else if (a == 'edit') {
-    const titles = sets.filter(s => pick.has(s.title)).map(s => s.title);
-    if (!titles.length) return alert('Chọn ít nhất một đề để sửa.');
-    openEditor(titles);
-  }
-  else if (a == 'del') {
-    const n = sets.filter(s => pick.has(s.title)).length;
-    if (!n) return alert('Chọn ít nhất một đề để xóa.');
-    if (confirm(`Xóa ${n} đề đã chọn khỏi danh sách?`)) { sets = sets.filter(s => !pick.has(s.title)); pick.clear(); save(); home(); }
-  }
-  else if (a == 'start') {
-    const chosen = sets.filter(s => pick.has(s.title));
+  const btn = e.target.closest('[data-act]');
+  if (!btn) return;
+  const act = btn.dataset.act;
+
+  if (act === 'start') {
+    const chosen = quizSets().filter(s => pick.has(s.title));
     if (!chosen.length) return alert('Chọn ít nhất một đề.');
-    begin(chosen.flatMap(s => s.questions.map(q => ({q, set: s.title, ...fresh2(q)}))), '');
-  }
-  else if (a == 'bank') {
-    const list = wrongPicked();
-    if (list.length) begin(list.map(w => ({...w, ...fresh2(w.q)})), 'bank');
-  }
-  else if (a == 'retry') {
+    beginQuiz(chosen.flatMap(s => s.questions.map(q => ({ q, set: s.title, ...createQuestionState(q) }))), '');
+  } else if (act === 'bank') {
+    const list = getWrongPicked();
+    if (list.length) beginQuiz(list.map(w => ({ ...w, ...createQuestionState(w.q) })), 'bank');
+  } else if (act === 'retry') {
     clearTimeout(timer);
-    begin(qs.filter(x => !right(x)).map(x => ({...x, ...fresh2(x.q)})), 'retry');
-  }
-  else if (a == 'hist') {
-    const t = sets[+b.dataset.i].title;
-    openHist.has(t) ? openHist.delete(t) : openHist.add(t);
-    home();
-  }
-  else if (a == 'clearhist') {
-    const t = sets[+b.dataset.i].title;
-    if (!confirm(`Xóa lịch sử làm bài của đề "${t}"?`)) return;
-    const hist = loadHist(); delete hist[t]; storeHist(hist);
-    home();
-  }
-  else if (a == 'install') { installEvent.prompt(); installEvent = null; home(); }
-  else if (a == 'home') { clearTimeout(timer); home(); }
-  else if (a == 'prev') go(cur - 1);
-  else if (a == 'next') go(cur + 1);
-  else if (a == 'go') go(+b.dataset.i);
-  else if (a == 'toc') { tocOpen = !tocOpen; quiz(); }
-  else if (a == 'reset') { qs.forEach(x => Object.assign(x, fresh2(x.q))); shuffle(qs); submitted = false; logged = false; cur = 0; go(0); }
-  else if (a == 'check') {
-    qs[cur].done = true; finish(); quiz();
-    advance(cur);
-  }
-  else if (a == 'submit') {
-    const u = qs.filter(x => !answered(x)).length;
-    if (u && !confirm(`Còn ${u} câu chưa trả lời. Vẫn nộp bài?`)) return;
-    submitted = true; finish(); go(0);
+    beginQuiz(qs.filter(x => !isCorrect(x)).map(x => ({ q: x.q, set: x.set, ...createQuestionState(x.q) })), 'retry');
+  } else if (act === 'hist') {
+    const title = sets[+btn.dataset.i].title;
+    openHist.has(title) ? openHist.delete(title) : openHist.add(title);
+    renderHome();
+  } else if (act === 'clearhist') {
+    const title = sets[+btn.dataset.i].title;
+    if (!confirm(`Xóa lịch sử làm bài của đề "${title}"?`)) return;
+    const hist = loadHistory();
+    delete hist[title];
+    saveHistory(hist);
+    renderHome();
+  } else if (act === 'install') {
+    if (installEvent) {
+      installEvent.prompt();
+      installEvent = null;
+      renderHome();
+    }
+  } else if (act === 'home') {
+    clearTimeout(timer);
+    renderHome();
+  } else if (act === 'prev') {
+    goToQuestion(cur - 1);
+  } else if (act === 'next') {
+    goToQuestion(cur + 1);
+  } else if (act === 'go') {
+    goToQuestion(+btn.dataset.i);
+  } else if (act === 'toc') {
+    tocOpen = !tocOpen;
+    renderQuiz();
+  } else if (act === 'reset') {
+    clearTimeout(timer);
+    qs.forEach(x => Object.assign(x, createQuestionState(x.q)));
+    shuffle(qs);
+    submitted = false;
+    logged = false;
+    goToQuestion(0);
+  } else if (act === 'check') {
+    qs[cur].done = true;
+    recordHistory();
+    renderQuiz();
+    scheduleAdvance(cur);
+  } else if (act === 'submit') {
+    const unanswered = qs.filter(x => !isAnswered(x)).length;
+    if (unanswered && !confirm(`Còn ${unanswered} câu chưa trả lời. Vẫn nộp bài?`)) return;
+    submitted = true;
+    recordHistory();
+    goToQuestion(0);
   }
 });
 
 app.addEventListener('change', e => {
-  if (ed) return; // edit.js xử lý
   const t = e.target;
-  if (t.id == 'file') return addFiles(t.files);
-  if (t.dataset.set !== undefined) { const s = sets[+t.dataset.set].title; t.checked ? pick.add(s) : pick.delete(s); syncGroups(); return syncWrong(); }
+  if (t.dataset.all !== undefined) {
+    quizSets().forEach(s => (t.checked ? pick.add(s.title) : pick.delete(s.title)));
+    app.querySelectorAll('[data-set]').forEach(box => { box.checked = t.checked; });
+    updateSelectionCheckboxes();
+    return updateWrongButton();
+  }
+  if (t.dataset.set !== undefined) {
+    const title = sets[+t.dataset.set].title;
+    t.checked ? pick.add(title) : pick.delete(title);
+    updateSelectionCheckboxes();
+    return updateWrongButton();
+  }
   if (t.dataset.group !== undefined) {
     sets.forEach((s, i) => {
-      if (s.essay || groupOf(s) != t.dataset.group) return;
+      if (s.essay || groupOf(s) !== t.dataset.group) return;
       t.checked ? pick.add(s.title) : pick.delete(s.title);
-      app.querySelector(`[data-set="${i}"]`).checked = t.checked;
+      const box = app.querySelector(`[data-set="${i}"]`);
+      if (box) box.checked = t.checked;
     });
-    return syncWrong();
+    updateSelectionCheckboxes();
+    return updateWrongButton();
   }
-  if (t.name == 'mode') { mode = t.value; return; }
-  const sec = t.closest('section'); if (!sec) return;
-  const i = +sec.dataset.i, x = qs[i];
-  if (isTF(x)) { const k = +t.dataset.k; if (mode == 'instant' && x.sel[k] !== null) return; x.sel[k] = t.value == '1'; }
-  else if (isMulti(x)) {
-    if (mode == 'instant' && x.done) return;
+  if (t.name === 'mode') {
+    mode = t.value;
+    return;
+  }
+
+  const sec = t.closest('section');
+  if (!sec) return;
+  const i = +sec.dataset.i;
+  const x = qs[i];
+  if (isTF(x)) {
+    const k = +t.dataset.k;
+    if (mode === 'instant' && x.sel[k] !== null) return;
+    x.sel[k] = t.value === '1';
+  } else if (isMulti(x)) {
+    if (mode === 'instant' && x.done) return;
     x.sel = t.checked ? [...x.sel, +t.value] : x.sel.filter(j => j !== +t.value);
-    return quiz(); // không tự sang câu: còn có thể tích thêm
+    return renderQuiz(); // không tự sang câu vì có thể chọn thêm đáp án
+  } else {
+    if (mode === 'instant' && x.sel !== null) return;
+    x.sel = +t.value;
   }
-  else { if (mode == 'instant' && x.sel !== null) return; x.sel = +t.value; }
-  finish();
-  quiz();
-  // instant: chỉ khi đúng mới tự sang câu; nộp-bài: trả lời xong (câu một lựa chọn) sang câu sau ngay
-  if (mode == 'instant') advance(i);
-  else if (!isTF(x) || x.q.items.length == 1) advance(i, 200);
+  recordHistory();
+  renderQuiz();
+  // Chế độ Ôn tập: chỉ tự sang câu khi đúng; chế độ Thi: sang câu sau ngay với câu một lựa chọn
+  if (mode === 'instant') scheduleAdvance(i);
+  else if (!isTF(x) || x.q.items.length === 1) scheduleAdvance(i, 200);
 });
 
 document.addEventListener('keydown', e => {
-  if (ed || !qs.length || e.target.id == 'file' || !$('nav')) return;
-  if (e.key == 'ArrowLeft') go(cur - 1); else if (e.key == 'ArrowRight') go(cur + 1);
+  if (!qs.length || !$('nav')) return;
+  if (e.key === 'ArrowLeft') goToQuestion(cur - 1);
+  else if (e.key === 'ArrowRight') goToQuestion(cur + 1);
 });
 
-// ghi lại màn hình mỗi khi vẽ lại, khi gõ trong trình sửa, và chắc chắn trước lúc rời trang (tải lại, đóng, chuyển tab)
-new MutationObserver(persistSoon).observe(app, {childList: true, subtree: true});
-app.addEventListener('input', persistSoon);
-addEventListener('pagehide', persist);
-document.addEventListener('visibilitychange', () => document.visibilityState == 'hidden' && persist());
+// Lưu lại trạng thái màn hình mỗi khi giao diện cập nhật và trước khi rời trang
+new MutationObserver(saveSessionSoon).observe(app, { childList: true, subtree: true });
+addEventListener('pagehide', saveSession);
+document.addEventListener('visibilitychange', () => {
+  if (document.visibilityState === 'hidden') saveSession();
+});
 
-load();
+loadSets();
 </script>
-<script src="edit.js"></script>
+</body>
+</html>

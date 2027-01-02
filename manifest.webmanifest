@@ -1,6 +1,7 @@
 {
   "name": "Luyện đề",
   "short_name": "Luyện đề",
+  "description": "Nền tảng luyện đề thi trắc nghiệm và tự luận đa môn học",
   "lang": "vi",
   "start_url": "./",
   "scope": "./",
